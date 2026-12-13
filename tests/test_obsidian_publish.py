@@ -262,3 +262,23 @@ def test_missing_cover_override_fails(paper: Path, tmp_path: Path) -> None:
     blog = tmp_path / "blog"
     assert run(paper, blog, "--cover", "nope.png") == 1
     assert not (blog / "content/posts/foo-00").exists()
+
+
+def test_skeleton_warns_when_overview_lacks_fixed_sections(
+    paper: Path, tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.WARNING)
+    assert run(paper, tmp_path / "blog") == 0  # 只提醒，不阻止发布
+    warnings = [r.message for r in caplog.records if "骨架" in r.message]
+    assert any("TL;DR" in w for w in warnings)
+    assert any("我的看法" in w for w in warnings)
+
+
+def test_skeleton_quiet_when_overview_complete(
+    paper: Path, tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    index = paper / "00_目录.md"
+    index.write_text(index.read_text() + "\n## TL;DR\n\n要点\n\n## 我的看法\n\n看法\n")
+    caplog.set_level(logging.WARNING)
+    assert run(paper, tmp_path / "blog") == 0
+    assert not [r for r in caplog.records if "骨架" in r.message]

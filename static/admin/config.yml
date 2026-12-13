@@ -19,8 +19,139 @@ media_folder: static/images
 public_folder: /images
 
 collections:
+  - name: papers
+    label: 论文笔记
+    label_singular: 论文笔记
+    description: 新建时自带统一骨架（TL;DR · 方法 · 代码对照 · 我的看法 · 更新记录）
+    filter: { field: categories, value: 论文笔记 }
+    folder: content/posts
+    path: "{{slug}}/index" # 每篇文章一个文件夹：content/posts/<slug>/index.md
+    media_folder: ""       # 图片和文章放在同一个文件夹
+    public_folder: ""
+    create: true
+    delete: true
+    format: yaml-frontmatter
+    slug:
+      editable: [create]   # 新建时手动填写英文网址，发布后不再修改，避免链接失效
+      hint: 文章网址，例如 my-first-post → /posts/my-first-post/
+      pattern: ["^[a-z0-9]+(-[a-z0-9]+)*$", "只能用小写英文字母、数字和连字符"]
+    summary: "{{title}}"
+    sortable_fields: [date, title]
+    view_filters:
+      - { label: 草稿, field: draft, pattern: true }
+      - { label: 已发布, field: draft, pattern: false }
+    preview_path: "posts/{{slug}}/"
+    fields:
+      - { name: title, label: 标题, widget: string }
+      - name: date
+        label: 发布时间
+        widget: datetime
+        default: "{{now}}"
+        input_timezone: Asia/Tokyo # 存成 +09:00，不会被当成“未来文章”而隐藏
+      - name: draft
+        label: 草稿
+        widget: boolean
+        default: true
+        hint: 关闭后保存，文章才会出现在博客上
+      - name: categories
+        label: 分类
+        widget: select
+        multiple: true
+        required: false
+        options: [论文笔记, 代码解读, 随笔]
+        default: [论文笔记]
+      - name: tags
+        label: 标签
+        widget: list
+        required: false
+      - name: paper
+        label: 论文信息
+        widget: object
+        required: false
+        collapsed: true
+        hint: 填了就会在文章顶部显示论文信息卡
+        fields:
+          - { name: title, label: 论文标题, widget: string, required: false }
+          - { name: venue, label: 会议/期刊, widget: string, required: false, hint: "例如 ICLR 2024" }
+          - { name: arxiv, label: arXiv 编号, widget: string, required: false, hint: "例如 2304.07193" }
+          - { name: url, label: 原文链接（非 arXiv 时）, widget: string, required: false }
+          - { name: code, label: 代码仓库, widget: string, required: false }
+      - name: series
+        label: 系列
+        widget: list
+        required: false
+        hint: 同一篇论文的多篇笔记填同一个名字，例如 DINOv2
+      - name: weight
+        label: 系列内顺序
+        widget: number
+        value_type: int
+        required: false
+      - name: hiddenInHomeList
+        label: 不在首页显示
+        widget: boolean
+        default: false
+        required: false
+        hint: 系列里的分篇建议打开，首页只显示系列的目录篇
+      - name: summary
+        label: 摘要
+        widget: text
+        required: false
+        hint: 显示在首页卡片上，两行左右
+      - name: cover
+        label: 封面
+        widget: object
+        required: false
+        collapsed: true
+        fields:
+          - { name: image, label: 封面图, widget: image, required: false }
+          - { name: alt, label: 图片说明, widget: string, required: false }
+      - name: body
+        label: 正文
+        widget: markdown
+        hint: 固定：TL;DR、我的看法、回顾与延伸、更新记录。1–4 节按论文类型取舍，不适用的整节删掉
+        default: |
+          ## TL;DR
+
+          - **问题**：
+          - **方法**：
+          - **效果**：
+
+          前置知识：
+
+          ## 1. 动机
+
+          ## 2. 方法
+
+          ## 3. 论文与代码对照
+
+          > [!warning] 论文与代码不一致
+          > 
+
+          ## 4. 实验
+
+          ## 我的看法
+
+          > [!question] 疑问
+          > 
+
+          > [!warning] 局限
+          > 
+
+          > [!tip] 洞见
+          > 
+
+          ## 回顾与延伸
+
+          - 
+
+          延伸阅读：
+
+          ## 更新记录
+
+          - YYYY-MM-DD：初版
+
   - name: posts
-    label: 文章
+    label: 全部文章
     label_singular: 文章
     folder: content/posts
     path: "{{slug}}/index" # 每篇文章一个文件夹：content/posts/<slug>/index.md

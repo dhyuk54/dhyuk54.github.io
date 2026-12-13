@@ -92,6 +92,31 @@ class Rendered:
 
 FIG1_RE = re.compile(r"fig0*1(?!\d)", re.IGNORECASE)
 
+# 论文解读统一骨架里必须有的小节（见 archetypes/paper/index.md）；缺了只提醒，不阻止发布
+REQUIRED_SECTIONS = ("TL;DR", "我的看法")
+
+
+def missing_sections(notes: list[Note]) -> list[str]:
+    """List fixed skeleton sections absent from the series overview.
+
+    The overview is note 00 (the home-page entry of the series), or the
+    lowest-numbered note when there is no 00.
+
+    Args:
+        notes: Notes from :func:`load_notes`, sorted by number.
+
+    Returns:
+        Names from :data:`REQUIRED_SECTIONS` with no matching heading.
+    """
+    if not notes:
+        return []
+    body = notes[0].body
+    return [
+        name
+        for name in REQUIRED_SECTIONS
+        if not re.search(rf"^#{{1,6}}\s*{re.escape(name)}", body, re.MULTILINE)
+    ]
+
 
 def pick_cover(folder: Path, figures: list[str], opts: Options) -> str | None:
     """Choose the series cover: ``--cover`` if given, else the paper's Figure 1.
@@ -462,7 +487,10 @@ def publish(folder: Path, blog: Path, opts: Options, force: bool, dry_run: bool)
         Process exit code.
     """
     now = datetime.now(ZoneInfo("Asia/Tokyo")).replace(microsecond=0).isoformat()
-    bundles = render_bundles(folder, load_notes(folder), opts, now)
+    notes = load_notes(folder)
+    for name in missing_sections(notes):
+        logger.warning("骨架：目录篇缺少「## %s」小节（只提醒，照常发布）", name)
+    bundles = render_bundles(folder, notes, opts, now)
     posts_dir = blog / "content" / "posts"
     existing = [b.name for b in bundles if (posts_dir / b.name).exists()]
     for b in bundles:

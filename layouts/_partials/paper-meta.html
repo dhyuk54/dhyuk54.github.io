@@ -1,5 +1,7 @@
 {{- /* 文章顶部：论文信息卡（front matter 的 paper 字段）+ 系列目录（series 字段） */ -}}
 {{- with .Params.paper }}
+{{- /* 模板里的 paper 字段默认是空值：至少填了一项才显示信息卡 */ -}}
+{{- if or .title .venue .arxiv .url .code }}
 <aside class="paper-card">
   <div class="paper-card-label">论文</div>
   {{- with .title }}<div class="paper-card-title">{{ . }}</div>{{ end }}
@@ -13,6 +15,7 @@
     {{- with .code }}<a class="paper-chip" href="{{ . }}" target="_blank" rel="noopener">代码 ↗</a>{{ end }}
   </div>
 </aside>
+{{- end }}
 {{- end }}
 
 {{- with .GetTerms "series" }}
