@@ -1,0 +1,71 @@
+# Sveltia CMS 配置：https://sveltiacms.app/docs
+backend:
+  name: github
+  repo: dhyuk54/dhyuk54.github.io
+  branch: main
+  auth_methods: [token] # 用只授权本仓库的 GitHub token 登录，不需要 OAuth 服务器
+  commit_messages:
+    create: "新文章：{{slug}}"
+    update: "更新文章：{{slug}}"
+    delete: "删除文章：{{slug}}"
+    uploadMedia: "上传图片：{{path}}"
+    deleteMedia: "删除图片：{{path}}"
+
+site_url: https://dhyuk54.github.io
+display_url: https://dhyuk54.github.io
+
+# 全局图片目录（文章内的图片会存到各自的文章文件夹里）
+media_folder: static/images
+public_folder: /images
+
+collections:
+  - name: posts
+    label: 文章
+    label_singular: 文章
+    folder: content/posts
+    path: "{{slug}}/index" # 每篇文章一个文件夹：content/posts/<slug>/index.md
+    media_folder: ""       # 图片和文章放在同一个文件夹
+    public_folder: ""
+    create: true
+    delete: true
+    format: yaml-frontmatter
+    slug:
+      editable: [create]   # 新建时手动填写英文网址，发布后不再修改，避免链接失效
+      hint: 文章网址，例如 my-first-post → /posts/my-first-post/
+      pattern: ["^[a-z0-9]+(-[a-z0-9]+)*$", "只能用小写英文字母、数字和连字符"]
+    summary: "{{title}}"
+    sortable_fields: [date, title]
+    view_filters:
+      - { label: 草稿, field: draft, pattern: true }
+      - { label: 已发布, field: draft, pattern: false }
+    preview_path: "posts/{{slug}}/"
+    fields:
+      - { name: title, label: 标题, widget: string }
+      - name: date
+        label: 发布时间
+        widget: datetime
+        default: "{{now}}"
+        input_timezone: Asia/Tokyo # 存成 +09:00，不会被当成“未来文章”而隐藏
+      - name: draft
+        label: 草稿
+        widget: boolean
+        default: true
+        hint: 关闭后保存，文章才会出现在博客上
+      - name: tags
+        label: 标签
+        widget: list
+        required: false
+      - name: summary
+        label: 摘要
+        widget: text
+        required: false
+        hint: 显示在首页卡片上，两行左右
+      - name: cover
+        label: 封面
+        widget: object
+        required: false
+        collapsed: true
+        fields:
+          - { name: image, label: 封面图, widget: image, required: false }
+          - { name: alt, label: 图片说明, widget: string, required: false }
+      - { name: body, label: 正文, widget: markdown }
