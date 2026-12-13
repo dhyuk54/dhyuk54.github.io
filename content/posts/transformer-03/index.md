@@ -227,7 +227,7 @@ y_i = Layernorm(x''_i + ½ FFN(x''_i))
     ├── BERT (2018): Encoder-Only, Masked LM
     ├── GPT (2018): Decoder-Only, Autoregressive
     ├── Conformer (2020): Encoder + Convolution
-    └── LLaMA (2023): RoPE + SwiGLU + Pre-Norm + Weight Tying
+    └── LLaMA (2023): RoPE + SwiGLU + Pre-Norm (RMSNorm)
 ```
 
 ## 七、关键维度速查表
@@ -241,3 +241,7 @@ y_i = Layernorm(x''_i + ½ FFN(x''_i))
 | $d_{ff}$ | FFN 中间维度 | 2048 - 49152 (一般为 $4\times d_{model}$) |
 | $N$ | 层数 | 6 - 96 (BERT-base: 12, GPT-3: 96) |
 | $seq\_len$ | 序列长度 | 512 - 8192+ |
+
+## 更新记录
+
+- 2026-12-13：更正演进路线图中的 LLaMA 一行。原文写有 “Weight Tying”，但 LLaMA 的输出层**不与**嵌入层共享权重（[HuggingFace 上 LLaMA-7B 的配置](https://huggingface.co/huggyllama/llama-7b/blob/main/config.json)中 `tie_word_embeddings: false`），并补充其 Pre-Norm 使用 RMSNorm。

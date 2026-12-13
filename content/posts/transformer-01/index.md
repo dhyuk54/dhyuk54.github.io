@@ -58,7 +58,7 @@ graph TD
       Tokenizer (以 BPE 为例)
            ▼
 tokens:    ["Trans", "former", " is", " great"]
-token_ids: [  1285,    6624,   318,    1049   ]
+token_ids: [  8291,   16354,   318,    1049   ]
 
 形状: (batch_size, seq_len)  →  例如 (1, 4)
 数据类型: int64
@@ -430,3 +430,7 @@ next_token_id = 318                      → "is"
 - [Attention Is All You Need (2017)](https://arxiv.org/abs/1706.03762) — Vaswani et al.
 - [The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/) — Jay Alammar
 - [Let's build GPT from scratch](https://www.youtube.com/watch?v=kCc8FmEb1nY) — Andrej Karpathy
+
+## 更新记录
+
+- 2026-12-13：更正 "Transformer is great" 的 token id。原文写的是 `[1285, 6624, 318, 1049]`，用 GPT-2 分词器（tiktoken `gpt2`）实测为 `[8291, 16354, 318, 1049]`。

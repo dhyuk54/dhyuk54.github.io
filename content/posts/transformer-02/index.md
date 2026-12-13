@@ -66,7 +66,7 @@ Token Embedding + Positional Encoding  ──→  X: (batch, seq_len, d_model)
            │
            ▼
 tokens:    ["Trans", "former", " is", " great"]
-token_ids: [  1285,    6624,   318,    1049   ]
+token_ids: [  8291,   16354,   318,    1049   ]
 
 形状: (batch_size, seq_len)  →  例如 (1, 4)
 数据类型: int64
@@ -489,3 +489,7 @@ next_token_id = 318                       "is"
 - Vaswani et al., *Attention Is All You Need* (2017)
 - Jay Alammar, *The Illustrated Transformer*
 - Andrej Karpathy, *Let's build GPT from scratch*
+
+## 更新记录
+
+- 2026-12-13：更正 "Transformer is great" 的 token id。原文写的是 `[1285, 6624, 318, 1049]`，用 GPT-2 分词器（tiktoken `gpt2`）实测为 `[8291, 16354, 318, 1049]`。
