@@ -1,7 +1,7 @@
 ---
 title: "Depth Anything V2 概览：用合成数据换掉真实标注"
 date: 2026-12-13T12:45:37+09:00
-draft: true
+draft: false
 categories: [论文笔记]
 series: ["DepthAnythingV2"]
 weight: 1

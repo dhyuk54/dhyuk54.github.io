@@ -1,7 +1,7 @@
 ---
 title: "三步训练流程与损失函数"
 date: 2026-12-13T12:45:37+09:00
-draft: true
+draft: false
 categories: [论文笔记]
 series: ["DepthAnythingV2"]
 weight: 3
