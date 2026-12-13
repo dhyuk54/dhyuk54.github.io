@@ -58,7 +58,7 @@ collections:
         widget: select
         multiple: true
         required: false
-        options: [论文笔记, 代码解读, 随笔]
+        options: [论文笔记, 概念笔记, 代码解读, 随笔]
         default: [论文笔记]
       - name: topics
         label: 分类
@@ -195,7 +195,7 @@ collections:
         widget: select
         multiple: true
         required: false
-        options: [论文笔记, 代码解读, 随笔]
+        options: [论文笔记, 概念笔记, 代码解读, 随笔]
       - name: topics
         label: 分类
         widget: select
