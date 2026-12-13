@@ -1,7 +1,7 @@
 ---
 title: "LLM 的输入层：分词、嵌入与位置编码"
 date: 2026-12-13T13:10:00+09:00
-draft: true
+draft: false
 categories: [概念笔记]
 topics: ["LLM", "NLP"]
 tags: ["分词", "BPE", "嵌入", "位置编码", "RoPE"]
