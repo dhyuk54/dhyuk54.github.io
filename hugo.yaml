@@ -22,7 +22,10 @@ params:
   description: 技术笔记与随想
   author: dhyuk54
   DateFormat: "2006-01-02"
-  defaultTheme: auto # 跟随系统深浅色
+  defaultTheme: dark
+  disableThemeToggle: true
+  heroTitle: 技术笔记与随想 # 首页衬线大标题
+  mainSections: [posts]
 
   ShowReadingTime: true
   ShowWordCount: true
@@ -31,10 +34,6 @@ params:
   ShowCodeCopyButtons: true
   ShowToc: true
   TocOpen: false
-
-  homeInfoParams:
-    Title: 你好 👋
-    Content: 这里记录我的技术笔记与随想。
 
   socialIcons:
     - name: github
@@ -58,14 +57,15 @@ params:
 
 menu:
   main:
+    - name: 文章
+      identifier: home
+      url: /
+      weight: 10
     - name: 归档
       url: /archives/
-      weight: 10
+      weight: 20
     - name: 标签
       url: /tags/
-      weight: 20
-    - name: 搜索
-      url: /search/
       weight: 30
 
 markup:

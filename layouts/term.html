@@ -1,0 +1,3 @@
+{{- define "main" }}
+{{- partial "feed.html" (dict "page" . "pages" .RegularPages "title" (printf "# %s" .Title) "active" "tag") }}
+{{- end }}
