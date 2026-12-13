@@ -1,0 +1,5 @@
+{{- /* ```mermaid 代码块 → 浏览器端由 mermaid.js 渲染（脚本只在有图的页面加载，见 extend_head.html） */ -}}
+<pre class="mermaid">
+  {{ .Inner | htmlEscape | safeHTML }}
+</pre>
+{{- .Page.Store.Set "hasMermaid" true }}

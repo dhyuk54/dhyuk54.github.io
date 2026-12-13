@@ -725,3 +725,19 @@ a.paper-chip:hover {
     text-align: center;
     border: 1px dashed var(--line);
 }
+
+/* ---------- Obsidian 高亮 ==text== 与 mermaid 图 ---------- */
+.post-content mark {
+    padding: 0 3px;
+    background: oklch(0.85 0.14 90 / 0.22);
+    color: var(--fg);
+}
+
+.post-content pre.mermaid {
+    display: flex;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid var(--line);
+    padding: 20px;
+    overflow-x: auto;
+}

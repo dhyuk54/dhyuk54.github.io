@@ -85,6 +85,9 @@ markup:
     noClasses: false
   goldmark:
     extensions:
+      extras:
+        mark: # Obsidian 的 ==高亮== → <mark>
+          enable: true
       passthrough: # 让 LaTeX 原样穿过 Markdown 解析，交给 KaTeX 在构建时渲染
         enable: true
         delimiters:
