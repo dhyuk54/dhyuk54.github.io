@@ -25,6 +25,8 @@ params:
   defaultTheme: dark
   disableThemeToggle: true
   heroTitle: 技术笔记与随想 # 首页衬线大标题
+  # 首页大标题下方的简介（支持 Markdown）；完整介绍在 content/about.md
+  homeIntro: 我是 dhyuk，AI 工程师，也是 Kaggle Expert。这里是我的学习笔记，主要是论文精读，也有一些平时感兴趣的内容。争取每周读一篇 paper。
   mainSections: [posts]
 
   ShowReadingTime: true
@@ -38,6 +40,8 @@ params:
   socialIcons:
     - name: github
       url: https://github.com/dhyuk54
+    - name: kaggle
+      url: https://www.kaggle.com/dhyuk54
     - name: rss
       url: /index.xml
 
@@ -70,6 +74,9 @@ menu:
     - name: 标签
       url: /tags/
       weight: 30
+    - name: 关于
+      url: /about/
+      weight: 40
 
 taxonomies:
   tag: tags

@@ -2,5 +2,15 @@
 {{- $all := where site.RegularPages "Type" "in" site.Params.mainSections }}
 {{- /* 系列分篇不单独占卡片，但计入文章总数 */ -}}
 {{- $pages := where $all "Params.hiddenInHomeList" "!=" true }}
-{{- partial "feed.html" (dict "page" . "pages" $pages "title" (site.Params.heroTitle | default site.Title) "filter" "all" "total" (len $all)) }}
+{{- /* 大标题下方的自我介绍：文字在 hugo.yaml 的 params.homeIntro，完整版在「关于」页 */ -}}
+{{- $lead := "" }}
+{{- with site.Params.homeIntro }}
+  {{- $links := slice }}
+  {{- /* 外部主页链接来自 params.socialIcons（地址只写在那里），这里只列有显示名的几个 */ -}}
+  {{- $names := dict "github" "GitHub" "kaggle" "Kaggle" }}
+  {{- range $icon := site.Params.socialIcons }}{{ with index $names $icon.name }}{{ $links = $links | append (printf `<a class="home-intro-more" href="%s" target="_blank" rel="noopener">%s ↗</a>` $icon.url .) }}{{ end }}{{ end }}
+  {{- with site.GetPage "/about" }}{{ $links = $links | append (printf `<a class="home-intro-more" href="%s">关于我 →</a>` .RelPermalink) }}{{ end }}
+  {{- $lead = printf `<p class="home-intro">%s %s</p>` (. | markdownify) (delimit $links ` <span class="home-intro-sep">·</span> `) | safeHTML }}
+{{- end }}
+{{- partial "feed.html" (dict "page" . "pages" $pages "title" (site.Params.heroTitle | default site.Title) "filter" "all" "total" (len $all) "lead" $lead) }}
 {{- end }}

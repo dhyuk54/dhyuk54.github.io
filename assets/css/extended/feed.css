@@ -633,6 +633,29 @@ a.paper-chip:hover {
     margin: -36px 0 40px;
 }
 
+/* ---------- 首页简介（大标题下方） ---------- */
+.home-intro {
+    max-width: 640px;
+    margin: 0;
+    color: var(--fg-2);
+    font-size: 16px;
+    line-height: 1.8;
+}
+
+.home-intro a {
+    color: var(--fg);
+    border-bottom: 1px solid var(--fg-3);
+}
+
+.home-intro-more {
+    white-space: nowrap;
+}
+
+.home-intro-sep {
+    margin: 0 4px;
+    color: var(--fg-3);
+}
+
 .topic-crumb,
 .topic-line {
     color: var(--fg-3);
