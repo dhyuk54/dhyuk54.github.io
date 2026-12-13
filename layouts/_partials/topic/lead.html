@@ -7,7 +7,7 @@
 <span class="topic-children">
   {{- range . }}
   {{- $n := len (partial "topic/pages.html" .) }}
-  <a class="paper-chip" href="{{ printf "/topics/%s/" . | relURL }}">{{ . }} <span class="topic-count">{{ $n }}</span></a>
+  <a class="paper-chip" href="{{ printf "/topics/%s/" (urlize .) | relURL }}">{{ . }} <span class="topic-count">{{ $n }}</span></a>
   {{- end }}
 </span>
 {{- end }}

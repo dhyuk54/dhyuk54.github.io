@@ -9,13 +9,13 @@
     {{- range $node := hugo.Data.topics }}
     {{- $known = $known | append (lower $node.name) }}
     <div class="topic-node">
-      <a class="topic-name" href="{{ printf "/topics/%s/" $node.name | relURL }}">{{ $node.name }}</a>
+      <a class="topic-name" href="{{ printf "/topics/%s/" (urlize $node.name) | relURL }}">{{ $node.name }}</a>
       <span class="topic-count">{{ len (partial "topic/pages.html" $node.name) }} 篇</span>
       {{- with $node.children }}
       <div class="topic-children">
         {{- range . }}
         {{- $known = $known | append (lower .) }}
-        <a class="paper-chip" href="{{ printf "/topics/%s/" . | relURL }}">{{ . }} <span class="topic-count">{{ len (partial "topic/pages.html" .) }}</span></a>
+        <a class="paper-chip" href="{{ printf "/topics/%s/" (urlize .) | relURL }}">{{ . }} <span class="topic-count">{{ len (partial "topic/pages.html" .) }}</span></a>
         {{- end }}
       </div>
       {{- end }}
