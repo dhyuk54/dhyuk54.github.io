@@ -1,0 +1,7 @@
+{{- /* 输入：分类名。输出「父级 › 当前」链接（父级没有文章时不加链接） */ -}}
+{{- $fam := partial "topic/family.html" . }}
+{{- with $fam.parent }}
+  {{- with site.GetPage (printf "/topics/%s" .) }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ else }}<a href="{{ printf "/topics/%s/" . | relURL }}">{{ . }}</a>{{ end }}
+  <span class="topic-sep">›</span>
+{{- end }}
+{{- with site.GetPage (printf "/topics/%s" .) }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ else }}{{ . }}{{ end }}

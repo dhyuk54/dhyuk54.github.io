@@ -4,6 +4,7 @@ date: 2026-12-13T12:05:38+09:00
 draft: false
 categories: [论文笔记]
 series: ["DINOv3"]
+topics: ["视觉任务"]
 weight: 2
 tags: ["DINOv3", "自监督", "ViT"]
 summary: "三张图连起来就是论文的逻辑： 1. Fig 5：训练越久，全局指标越好，dense 指标却在变差。 2. Fig 8：从 1M 步接着训，加入 Gram 约束后，dense 指标很快回升。 3. Fig 9：Gram teacher 要用…"

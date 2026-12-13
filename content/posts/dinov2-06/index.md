@@ -4,6 +4,7 @@ date: 2026-12-13T12:05:38+09:00
 draft: false
 categories: [论文笔记]
 series: ["DINOv2"]
+topics: ["视觉任务"]
 weight: 6
 tags: ["DINOv2", "自监督", "ViT"]
 summary: "头是按任务配的，不属于 DINOv2 本身。backbone 只有一个，需要做几种任务，就接几个头。下游用的头可以分成三类："

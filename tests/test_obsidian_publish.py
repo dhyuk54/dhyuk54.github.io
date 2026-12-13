@@ -282,3 +282,16 @@ def test_skeleton_quiet_when_overview_complete(
     caplog.set_level(logging.WARNING)
     assert run(paper, tmp_path / "blog") == 0
     assert not [r for r in caplog.records if "骨架" in r.message]
+
+
+def test_topics_written_to_every_note(paper: Path, tmp_path: Path) -> None:
+    blog = tmp_path / "blog"
+    assert run(paper, blog, "--topics", "视觉任务") == 0
+    for name in ("foo-00", "foo-01", "foo-02"):
+        assert 'topics: ["视觉任务"]' in read(blog, name).split("---\n")[1]
+
+
+def test_topics_omitted_when_not_given(paper: Path, tmp_path: Path) -> None:
+    blog = tmp_path / "blog"
+    assert run(paper, blog) == 0
+    assert "topics:" not in read(blog, "foo-01").split("---\n")[1]

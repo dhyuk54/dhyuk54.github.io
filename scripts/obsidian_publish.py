@@ -79,6 +79,7 @@ class Options:
     publish: bool
     summary: str | None = None  # 目录篇（00）的摘要；默认取第 01 篇的摘要
     cover: str | None = None  # 目录篇的封面图文件名；默认自动挑选
+    topics: tuple[str, ...] = ()  # 研究领域（最细一级），见博客的 data/topics.yaml
 
 
 @dataclass
@@ -401,6 +402,8 @@ def front_matter(
         f"series: [{_q(series)}]",
         f"weight: {note.num}",
     ]
+    if opts.topics:
+        lines.append(f"topics: [{', '.join(_q(t) for t in opts.topics)}]")
     if opts.tags:
         lines.append(f"tags: [{', '.join(_q(t) for t in opts.tags)}]")
     lines.append(f"summary: {_q(summary or note.title)}")
@@ -524,6 +527,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     p.add_argument("paper_folder", type=Path)
     p.add_argument("--slug", required=True)
     p.add_argument("--tags", nargs="*", default=[])
+    p.add_argument("--topics", nargs="*", default=[], help="研究领域（最细一级），如 视觉任务")
     p.add_argument("--paper-title")
     p.add_argument("--arxiv")
     p.add_argument("--code")
@@ -555,7 +559,9 @@ def main(argv: list[str] | None = None) -> int:
         logger.error("not a directory: %s", args.paper_folder)
         return 2
     meta = PaperMeta(args.paper_title, args.arxiv, args.code, args.venue)
-    opts = Options(args.slug, args.tags, meta, args.publish, args.summary, args.cover)
+    opts = Options(
+        args.slug, args.tags, meta, args.publish, args.summary, args.cover, tuple(args.topics)
+    )
     try:
         return publish(args.paper_folder, args.blog, opts, args.force, args.dry_run)
     except ValueError as exc:

@@ -1,13 +1,15 @@
 {{- /* 首页与标签页共用：大标题 → 标签栏 → 卡片网格 → 分页
-       参数 dict: page, pages, title, active("latest"|"papers"|"tag"), total(可选：真实篇数) */ -}}
+       参数 dict: page, pages, title, active("latest"|"papers"|"tag"), total(可选：真实篇数), lead(可选：标题下方的 HTML) */ -}}
 {{- $page := .page }}
 {{- $paginator := $page.Paginate .pages }}
 <section class="feed">
   <h1 class="feed-title">{{ .title }}</h1>
+  {{- with .lead }}<div class="feed-lead">{{ . }}</div>{{ end }}
   <div class="feed-tabs">
     <nav class="tabs">
       <a href="{{ "" | relLangURL }}" {{ if eq .active "latest" }}class="active"{{ end }}>最新</a>
       <a href="{{ "categories/论文笔记/" | relLangURL }}" {{ if eq .active "papers" }}class="active"{{ end }}>论文</a>
+      <a href="{{ "topics/" | relLangURL }}" {{ if eq .active "topics" }}class="active"{{ end }}>分类</a>
       <a href="{{ "archives/" | relLangURL }}">归档</a>
       <a href="{{ "tags/" | relLangURL }}" {{ if eq .active "tag" }}class="active"{{ end }}>标签</a>
     </nav>
@@ -16,6 +18,7 @@
   <div class="card-grid">
     {{- range $paginator.Pages }}{{ partial "card.html" . }}{{ end }}
   </div>
+  {{- if not $paginator.Pages }}<p class="feed-empty">这个分类下还没有文章。</p>{{ end }}
   {{- if gt $paginator.TotalPages 1 }}
   <nav class="feed-pager">
     {{- with $paginator.Prev }}<a href="{{ .URL }}">← 上一页</a>{{ end }}

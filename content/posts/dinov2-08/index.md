@@ -4,6 +4,7 @@ date: 2026-12-13T12:05:38+09:00
 draft: false
 categories: [论文笔记]
 series: ["DINOv2"]
+topics: ["视觉任务"]
 weight: 8
 tags: ["DINOv2", "自监督", "ViT"]
 summary: "DINOv2 的总损失 = 3 项相加。 两项负责\"学生要猜对老师的答案\"，一项负责\"特征不要挤在一起\"。"

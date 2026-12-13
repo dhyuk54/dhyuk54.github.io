@@ -4,6 +4,7 @@ date: 2026-12-13T12:05:38+09:00
 draft: false
 categories: [论文笔记]
 series: ["DINOv3"]
+topics: ["视觉任务"]
 weight: 5
 tags: ["DINOv3", "自监督", "ViT"]
 summary: "结论：iBOT 不是某一个模块，而是一种训练方法（自监督学习任务），出自 2021 年的论文 iBOT: Image BERT Pre-Training with Online Tokenizer（PDF 在 ../DINOv2/iBOT…"

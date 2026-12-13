@@ -1,0 +1,12 @@
+{{- /* 输入：分类名。返回 dict{parent, children}，来自 data/topics.yaml（比较时忽略大小写） */ -}}
+{{- $name := lower . }}
+{{- $res := dict "parent" "" "children" slice }}
+{{- range $node := hugo.Data.topics }}
+  {{- if eq (lower $node.name) $name }}
+    {{- $res = merge $res (dict "children" ($node.children | default slice)) }}
+  {{- end }}
+  {{- range $node.children }}
+    {{- if eq (lower .) $name }}{{ $res = merge $res (dict "parent" $node.name) }}{{ end }}
+  {{- end }}
+{{- end }}
+{{- return $res }}

@@ -4,6 +4,7 @@ date: 2026-12-13T12:05:38+09:00
 draft: false
 categories: [论文笔记]
 series: ["DINOv2"]
+topics: ["视觉任务"]
 weight: 2
 tags: ["DINOv2", "自监督", "ViT"]
 summary: "先把图放大到第 (a) 列："

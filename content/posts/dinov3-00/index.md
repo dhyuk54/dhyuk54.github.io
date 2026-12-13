@@ -4,6 +4,7 @@ date: 2026-12-13T12:05:38+09:00
 draft: false
 categories: [论文笔记]
 series: ["DINOv3"]
+topics: ["视觉任务"]
 weight: 0
 tags: ["DINOv3", "自监督", "ViT"]
 summary: "DINOv3 = 沿用 DINOv2 的自监督训练方法，把模型放大到 7B、数据放大到 17 亿张图，再用一个新损失 Gram anchoring 修复「训得越久、局部特征越差」的问题，最后蒸馏出一系列小模型。"

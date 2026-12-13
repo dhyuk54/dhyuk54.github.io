@@ -4,6 +4,7 @@ date: 2026-12-13T12:05:38+09:00
 draft: false
 categories: [论文笔记]
 series: ["DINOv3"]
+topics: ["视觉任务"]
 weight: 4
 tags: ["DINOv3", "自监督", "ViT"]
 summary: "结论：dense 特征就是图像中每个小块（patch）各自对应的特征向量，合起来是一张「特征图」。与之相对的是全局特征：整张图只有一个向量，也就是 CLS token。"

@@ -4,6 +4,7 @@ date: 2026-12-13T12:05:38+09:00
 draft: false
 categories: [论文笔记]
 series: ["DINOv2"]
+topics: ["视觉任务"]
 weight: 0
 tags: ["DINOv2", "自监督", "ViT"]
 summary: "一句话概括：DINOv2 是 Meta 在 2023 年发布的一组 ViT 模型（DINOv2: Learning Robust Visual Features without Supervision，TMLR 2024）。它只用图像做自…"

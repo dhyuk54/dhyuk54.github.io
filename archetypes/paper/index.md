@@ -3,6 +3,7 @@ title: '{{ replace .File.ContentBaseName "-" " " | title }}'
 date: '{{ .Date }}'
 draft: true
 categories: [论文笔记]
+topics: []  # 最细一级，例如 [视觉任务]；可选项见 data/topics.yaml
 tags: []
 summary: ''
 paper:

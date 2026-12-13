@@ -1,0 +1,45 @@
+{{- define "main" }}
+{{- /* 分类总览：按 data/topics.yaml 的树展示，每个节点带篇数（父级含子分类） */ -}}
+{{- $known := slice }}
+<section class="feed">
+  <h1 class="feed-title">分类</h1>
+  <div class="feed-tabs">
+    <nav class="tabs">
+      <a href="{{ "" | relLangURL }}">最新</a>
+      <a href="{{ "categories/论文笔记/" | relLangURL }}">论文</a>
+      <a href="{{ "topics/" | relLangURL }}" class="active">分类</a>
+      <a href="{{ "archives/" | relLangURL }}">归档</a>
+      <a href="{{ "tags/" | relLangURL }}">标签</a>
+    </nav>
+  </div>
+  <div class="topic-grid">
+    {{- range $node := hugo.Data.topics }}
+    {{- $known = $known | append (lower $node.name) }}
+    <div class="topic-node">
+      <a class="topic-name" href="{{ printf "/topics/%s/" $node.name | relURL }}">{{ $node.name }}</a>
+      <span class="topic-count">{{ len (partial "topic/pages.html" $node.name) }} 篇</span>
+      {{- with $node.children }}
+      <div class="topic-children">
+        {{- range . }}
+        {{- $known = $known | append (lower .) }}
+        <a class="paper-chip" href="{{ printf "/topics/%s/" . | relURL }}">{{ . }} <span class="topic-count">{{ len (partial "topic/pages.html" .) }}</span></a>
+        {{- end }}
+      </div>
+      {{- end }}
+    </div>
+    {{- end }}
+  </div>
+  {{- /* 文章里用了、但分类树里没有的分类（多半是写错了名字） */ -}}
+  {{- $other := slice }}
+  {{- range .Pages }}{{ if not (in $known (lower .Title)) }}{{ $other = $other | append . }}{{ end }}{{ end }}
+  {{- with $other }}
+  <div class="topic-other">
+    <span class="topic-count">其他（不在 data/topics.yaml 里）</span>
+    {{- range . }}
+    {{- warnf "分类「%s」不在 data/topics.yaml 的分类树里（%d 篇文章在用）" .Title (len .Pages) }}
+    <a class="paper-chip" href="{{ .RelPermalink }}">{{ .Title }} <span class="topic-count">{{ len .Pages }}</span></a>
+    {{- end }}
+  </div>
+  {{- end }}
+</section>
+{{- end }}

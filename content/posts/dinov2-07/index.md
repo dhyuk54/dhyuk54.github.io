@@ -4,6 +4,7 @@ date: 2026-12-13T12:05:38+09:00
 draft: false
 categories: [论文笔记]
 series: ["DINOv2"]
+topics: ["视觉任务"]
 weight: 7
 tags: ["DINOv2", "自监督", "ViT"]
 summary: "DINOv2 训练时从来没见过深度数据。 做深度估计时，backbone 完全冻结，只在上面训练一个\"深度头\"，用来把特征翻译成每个像素离相机多远（单位：米）。"

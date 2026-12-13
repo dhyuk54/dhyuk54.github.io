@@ -4,6 +4,7 @@ date: 2026-12-13T12:05:38+09:00
 draft: false
 categories: [论文笔记]
 series: ["DINOv2"]
+topics: ["视觉任务"]
 weight: 4
 tags: ["DINOv2", "自监督", "ViT"]
 summary: "\"伪类别\"是讲解时用的比喻，论文里的正式说法是 prototype（原型）。"

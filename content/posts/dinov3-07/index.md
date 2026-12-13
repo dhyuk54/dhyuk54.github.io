@@ -4,6 +4,7 @@ date: 2026-12-13T12:05:38+09:00
 draft: false
 categories: [论文笔记]
 series: ["DINOv3"]
+topics: ["视觉任务"]
 weight: 7
 tags: ["DINOv3", "自监督", "ViT"]
 summary: "结论：KoLeo 是一个「正则项」（辅助损失），作用是让一个 batch 里各张图的特征向量在空间中尽量均匀地散开，不要挤成一团。 名字取自 Kozachenko–Leonenko 这两位数学家提出的熵估计方法。它最早出现在 2018 年…"

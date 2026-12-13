@@ -1,0 +1,7 @@
+{{- /* 输入：分类名。返回该分类及其所有子分类下的文章（去重，按日期倒序） */ -}}
+{{- $fam := partial "topic/family.html" . }}
+{{- $pages := slice }}
+{{- range (slice . | append $fam.children) }}
+  {{- with site.GetPage (printf "/topics/%s" .) }}{{ $pages = $pages | union .Pages }}{{ end }}
+{{- end }}
+{{- return sort $pages "Date" "desc" }}

@@ -621,3 +621,107 @@ a.paper-chip:hover {
     font-family: var(--font-mono);
     font-size: 11px;
 }
+
+/* ============================================================
+   研究领域分类：总览树 / 分类页标题下的面包屑与子分类 / 文章页分类行
+   ============================================================ */
+.feed-lead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: -36px 0 40px;
+}
+
+.topic-crumb,
+.topic-line {
+    color: var(--fg-3);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+}
+
+.topic-crumb a,
+.topic-line a {
+    color: var(--fg-2);
+}
+
+.topic-crumb a:hover,
+.topic-line a:hover {
+    color: var(--fg);
+}
+
+.topic-sep {
+    margin: 0 6px;
+    color: var(--fg-3);
+}
+
+.topic-children {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.topic-count {
+    color: var(--fg-3);
+    font-family: var(--font-mono);
+    font-size: 11px;
+}
+
+.topic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 24px;
+}
+
+.topic-node {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px;
+    padding: 22px 20px;
+    border: 1px solid var(--line);
+    transition: border-color 0.15s;
+}
+
+.topic-node:hover {
+    border-color: var(--fg-3);
+}
+
+.topic-node .topic-children {
+    flex-basis: 100%;
+    margin-top: 8px;
+}
+
+.topic-name {
+    color: var(--fg);
+    font-family: var(--font-serif);
+    font-size: 28px;
+    line-height: 1.1;
+}
+
+.topic-other {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+}
+
+.topic-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+}
+
+.feed-empty {
+    padding: 48px 0;
+    color: var(--fg-3);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-align: center;
+    border: 1px dashed var(--line);
+}

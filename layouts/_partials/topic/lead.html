@@ -1,0 +1,13 @@
+{{- /* 分类页标题下方：父级面包屑 + 子分类入口（带篇数） */ -}}
+{{- $fam := .fam }}
+{{- with $fam.parent }}
+<span class="topic-crumb">{{ partial "topic/crumb.html" $.name }}</span>
+{{- end }}
+{{- with $fam.children }}
+<span class="topic-children">
+  {{- range . }}
+  {{- $n := len (partial "topic/pages.html" .) }}
+  <a class="paper-chip" href="{{ printf "/topics/%s/" . | relURL }}">{{ . }} <span class="topic-count">{{ $n }}</span></a>
+  {{- end }}
+</span>
+{{- end }}

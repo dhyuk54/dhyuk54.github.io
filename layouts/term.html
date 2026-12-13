@@ -1,5 +1,12 @@
 {{- define "main" }}
-{{- if eq .Data.Plural "series" }}
+{{- if eq .Data.Plural "topics" }}
+  {{- /* 领域分类页：本分类 + 所有子分类的文章；标题下显示「父级 › 当前」和子分类入口 */ -}}
+  {{- $all := partial "topic/pages.html" .Title }}
+  {{- $pages := where $all "Params.hiddenInHomeList" "!=" true }}
+  {{- $fam := partial "topic/family.html" .Title }}
+  {{- $lead := partial "topic/lead.html" (dict "name" .Title "fam" $fam) }}
+  {{- partial "feed.html" (dict "page" . "pages" $pages "title" .Title "active" "topics" "total" (len $all) "lead" $lead) }}
+{{- else if eq .Data.Plural "series" }}
   {{- /* 系列页：按 weight 顺序列出全部笔记（含不在首页显示的分篇） */ -}}
   {{- partial "feed.html" (dict "page" . "pages" (sort .RegularPages "Weight") "title" .Title "active" "tag") }}
 {{- else }}

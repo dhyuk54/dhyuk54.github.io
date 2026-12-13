@@ -64,6 +64,9 @@ menu:
     - name: 论文
       url: /categories/论文笔记/
       weight: 15
+    - name: 分类
+      url: /topics/
+      weight: 18
     - name: 归档
       url: /archives/
       weight: 20
@@ -75,6 +78,7 @@ taxonomies:
   tag: tags
   category: categories # 论文笔记 / 代码解读 / 随笔
   series: series       # 同一篇论文的多篇笔记串成一个系列
+  topic: topics        # 研究领域（分类树见 data/topics.yaml）
 
 markup:
   highlight:

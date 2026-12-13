@@ -1,0 +1,10 @@
+# 研究领域分类树（最多两级）。这是唯一来源：
+#   - 文章 front matter 只写最细一级，例如 topics: [视觉任务]
+#   - 父级页面会自动汇总子分类的文章
+#   - 新增分类时，同时把名字加进 static/admin/config.yml 里「分类」的 options
+- name: NLP
+- name: 机器学习
+- name: 神经网络
+  children: [视觉任务]
+- name: LLM
+  children: [多模态]

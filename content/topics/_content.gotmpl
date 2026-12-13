@@ -1,0 +1,6 @@
+{{- /* 按 data/topics.yaml 为分类树里的每个节点生成分类页：
+       父级分类即使没有文章直接使用，页面也存在（汇总子分类的文章） */ -}}
+{{- range $node := hugo.Data.topics }}
+  {{- $.AddPage (dict "path" $node.name "title" $node.name "kind" "term") }}
+  {{- range $node.children }}{{ $.AddPage (dict "path" . "title" . "kind" "term") }}{{ end }}
+{{- end }}

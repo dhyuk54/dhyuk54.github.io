@@ -4,6 +4,7 @@ date: 2026-12-13T12:05:38+09:00
 draft: false
 categories: [论文笔记]
 series: ["DINOv3"]
+topics: ["视觉任务"]
 weight: 3
 tags: ["DINOv3", "自监督", "ViT"]
 summary: "结论：训练目标基本沿用 v2，真正的变化在规模、数据、训练调度，以及专门修复 dense 特征的 Gram anchoring。"

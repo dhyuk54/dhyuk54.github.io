@@ -1,6 +1,7 @@
 {{- /* 单张文章卡片：封面 → 元信息 → 标题 → 两行摘要 → 底部格子栏 */ -}}
 {{- $tag := index (.GetTerms "tags") 0 }}
 {{- $cat := index (.GetTerms "categories") 0 }}
+{{- $topic := index (.GetTerms "topics") 0 }}
 {{- /* 系列入口卡片（系列里在首页显示的那一篇）：底栏显示“N 篇笔记” */ -}}
 {{- $series := "" }}
 {{- with index (.GetTerms "series") 0 }}{{ if and (gt (len .Pages) 1) (ne $.Params.hiddenInHomeList true) }}{{ $series = . }}{{ end }}{{ end }}
@@ -17,7 +18,7 @@
   </a>
   <div class="card-body">
     <div class="card-meta">
-      {{- with or $cat $tag }}<span>{{ .LinkTitle }}</span><span class="dot">·</span>{{ end -}}
+      {{- with or $topic $cat $tag }}<span>{{ .LinkTitle }}</span><span class="dot">·</span>{{ end -}}
       {{- with .Params.paper.venue }}<span>{{ . }}</span>{{ else -}}
       <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
       {{- end }}

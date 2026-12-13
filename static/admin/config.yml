@@ -54,12 +54,20 @@ collections:
         default: true
         hint: 关闭后保存，文章才会出现在博客上
       - name: categories
-        label: 分类
+        label: 类型
         widget: select
         multiple: true
         required: false
         options: [论文笔记, 代码解读, 随笔]
         default: [论文笔记]
+      - name: topics
+        label: 分类
+        widget: select
+        multiple: true
+        required: false
+        # 与 data/topics.yaml 的分类树保持一致
+        options: [NLP, 机器学习, 神经网络, 视觉任务, LLM, 多模态]
+        hint: 选最细的一级即可（例如只选「视觉任务」），父级「神经网络」页面会自动收录
       - name: tags
         label: 标签
         widget: list
@@ -183,11 +191,19 @@ collections:
         default: true
         hint: 关闭后保存，文章才会出现在博客上
       - name: categories
-        label: 分类
+        label: 类型
         widget: select
         multiple: true
         required: false
         options: [论文笔记, 代码解读, 随笔]
+      - name: topics
+        label: 分类
+        widget: select
+        multiple: true
+        required: false
+        # 与 data/topics.yaml 的分类树保持一致
+        options: [NLP, 机器学习, 神经网络, 视觉任务, LLM, 多模态]
+        hint: 选最细的一级即可（例如只选「视觉任务」），父级「神经网络」页面会自动收录
       - name: tags
         label: 标签
         widget: list
