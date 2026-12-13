@@ -1,0 +1,73 @@
+baseURL: https://dhyuk54.github.io/
+locale: zh-cn
+defaultContentLanguage: zh # 决定 <html lang> 和主题界面文字（对应 PaperMod 的 i18n/zh.yaml）
+title: dhyuk54 的博客
+theme: PaperMod
+
+# 中文没有空格分词，开启后字数统计、阅读时间和摘要截断才准确
+hasCJKLanguage: true
+enableRobotsTXT: true
+
+pagination:
+  pagerSize: 10
+
+outputs:
+  home:
+    - HTML
+    - RSS
+    - JSON # 站内搜索依赖这个 JSON 索引
+
+params:
+  env: production
+  description: 技术笔记与随想
+  author: dhyuk54
+  DateFormat: "2006-01-02"
+  defaultTheme: auto # 跟随系统深浅色
+
+  ShowReadingTime: true
+  ShowWordCount: true
+  ShowPostNavLinks: true
+  ShowBreadCrumbs: true
+  ShowCodeCopyButtons: true
+  ShowToc: true
+  TocOpen: false
+
+  homeInfoParams:
+    Title: 你好 👋
+    Content: 这里记录我的技术笔记与随想。
+
+  socialIcons:
+    - name: github
+      url: https://github.com/dhyuk54
+    - name: rss
+      url: /index.xml
+
+  editPost:
+    URL: https://github.com/dhyuk54/dhyuk54.github.io/blob/main/content
+    Text: 在 GitHub 上修改
+    appendFilePath: true
+
+  fuseOpts:
+    isCaseSensitive: false
+    shouldSort: true
+    location: 0
+    distance: 1000
+    threshold: 0.4
+    minMatchCharLength: 0
+    keys: ["title", "permalink", "summary", "content"]
+
+menu:
+  main:
+    - name: 归档
+      url: /archives/
+      weight: 10
+    - name: 标签
+      url: /tags/
+      weight: 20
+    - name: 搜索
+      url: /search/
+      weight: 30
+
+markup:
+  highlight:
+    noClasses: false
