@@ -31,7 +31,7 @@ NOTE1 = """# 01 · 概览 **A**
 ```
 行内 `[[02_b]]` 和 `[x](02_b.md)` 不变。
 """
-NOTE2 = "# 02 · 第二篇\n\n" + "长" * 200 + "\n"
+NOTE2 = "# 02 · 第二篇\n\n" + "长" * 200 + "\n\n![teaser](figures/foo_fig1.png)\n"
 
 
 @pytest.fixture
@@ -44,6 +44,7 @@ def paper(tmp_path: Path) -> Path:
     (folder / "02_b.md").write_text(NOTE2, encoding="utf-8")
     (folder / "figures" / "a.png").write_bytes(b"png")
     (folder / "figures" / "unused.png").write_bytes(b"png")
+    (folder / "figures" / "foo_fig1.png").write_bytes(b"png")
     return folder
 
 
@@ -117,7 +118,8 @@ def test_summary(paper: Path, tmp_path: Path) -> None:
     blog = tmp_path / "blog"
     run(paper, blog)
     assert 'summary: "一句话：这是 x^2 的 链接 说明。"' in read(blog, "foo-01")
-    assert 'summary: "这是目录的第一段。"' in read(blog, "foo-00")
+    # 目录篇用第 01 篇的摘要，首页卡片上显示的是论文介绍而不是“阅读顺序”
+    assert 'summary: "一句话：这是 x^2 的 链接 说明。"' in read(blog, "foo-00")
     long = re.search(r'^summary: "(.*)"$', read(blog, "foo-02"), re.M)
     assert long and len(long.group(1)) == 120 and long.group(1).endswith("…")
 
@@ -156,7 +158,9 @@ def test_embeds_and_figures(paper: Path, tmp_path: Path, caplog: pytest.LogCaptu
     assert "gone.png" not in body.split("```")[0]
     bundle = blog / "content" / "posts" / "foo-01" / "figures"
     assert [p.name for p in bundle.iterdir()] == ["a.png"]
-    assert not (blog / "content" / "posts" / "foo-00" / "figures").exists()
+    # 目录篇只多出封面这一张图
+    overview = blog / "content" / "posts" / "foo-00" / "figures"
+    assert [p.name for p in overview.iterdir()] == ["foo_fig1.png"]
     assert any("missing image figures/gone.png" in r.message for r in caplog.records)
 
 
@@ -232,3 +236,29 @@ def test_source_untouched(paper: Path, tmp_path: Path) -> None:
     before = {p: p.read_bytes() for p in paper.rglob("*") if p.is_file()}
     run(paper, tmp_path / "blog")
     assert before == {p: p.read_bytes() for p in paper.rglob("*") if p.is_file()}
+
+
+def test_overview_cover_prefers_figure1(paper: Path, tmp_path: Path) -> None:
+    blog = tmp_path / "blog"
+    assert run(paper, blog) == 0
+    head = read(blog, "foo-00").split("---\n")[1]
+    # a.png 出现得更早，但 Figure 1 更能代表论文
+    assert 'cover:\n  image: "figures/foo_fig1.png"\n' in head
+    assert "  hiddenInSingle: true" in head
+    assert (blog / "content/posts/foo-00/figures/foo_fig1.png").is_file()
+    assert "cover:" not in read(blog, "foo-01")
+
+
+def test_overview_cover_and_summary_overrides(paper: Path, tmp_path: Path) -> None:
+    blog = tmp_path / "blog"
+    assert run(paper, blog, "--cover", "a.png", "--summary", "论文一句话") == 0
+    head = read(blog, "foo-00").split("---\n")[1]
+    assert 'image: "figures/a.png"' in head
+    assert 'summary: "论文一句话"' in head
+    assert 'summary: "论文一句话"' not in read(blog, "foo-01")
+
+
+def test_missing_cover_override_fails(paper: Path, tmp_path: Path) -> None:
+    blog = tmp_path / "blog"
+    assert run(paper, blog, "--cover", "nope.png") == 1
+    assert not (blog / "content/posts/foo-00").exists()

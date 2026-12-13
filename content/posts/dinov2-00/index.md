@@ -6,7 +6,11 @@ categories: [论文笔记]
 series: ["DINOv2"]
 weight: 0
 tags: ["DINOv2", "自监督", "ViT"]
-summary: "建议阅读顺序：5（基础概念，初学者先读）→ 1 → 2 → 3 → 8 → 4 → 6 → 7。"
+summary: "一句话概括：DINOv2 是 Meta 在 2023 年发布的一组 ViT 模型（DINOv2: Learning Robust Visual Features without Supervision，TMLR 2024）。它只用图像做自…"
+cover:
+  image: "figures/dinov2_fig1_pca.png"
+  alt: "DINOv2"
+  hiddenInSingle: true
 paper:
   title: "DINOv2: Learning Robust Visual Features without Supervision"
   arxiv: "2304.07193"

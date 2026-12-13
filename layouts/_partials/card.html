@@ -1,5 +1,9 @@
 {{- /* 单张文章卡片：封面 → 元信息 → 标题 → 两行摘要 → 底部格子栏 */ -}}
 {{- $tag := index (.GetTerms "tags") 0 }}
+{{- $cat := index (.GetTerms "categories") 0 }}
+{{- /* 系列入口卡片（系列里在首页显示的那一篇）：底栏显示“N 篇笔记” */ -}}
+{{- $series := "" }}
+{{- with index (.GetTerms "series") 0 }}{{ if and (gt (len .Pages) 1) (ne $.Params.hiddenInHomeList true) }}{{ $series = . }}{{ end }}{{ end }}
 <article class="card">
   <a class="card-cover" href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true">
     {{- with .Params.cover.image }}
@@ -13,17 +17,26 @@
   </a>
   <div class="card-body">
     <div class="card-meta">
-      {{- with $tag }}<span>{{ .LinkTitle }}</span><span class="dot">·</span>{{ end -}}
+      {{- with or $cat $tag }}<span>{{ .LinkTitle }}</span><span class="dot">·</span>{{ end -}}
+      {{- with .Params.paper.venue }}<span>{{ . }}</span>{{ else -}}
       <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+      {{- end }}
     </div>
     <h2 class="card-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
     <p class="card-summary">{{ .Summary | plainify | htmlUnescape }}</p>
   </div>
   <footer class="card-foot">
+    {{- with $series }}
+    <a class="cell cell-series" href="{{ .RelPermalink }}" title="查看整个系列">
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      {{ len .Pages }} 篇笔记
+    </a>
+    {{- else }}
     <span class="cell" title="字数">
       <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
       {{ .WordCount }}
     </span>
+    {{- end }}
     {{- with $tag }}<a class="cell" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
     <span class="cell cell-grow"></span>
     <a class="cell cell-icon" href="{{ .RelPermalink }}" aria-label="阅读 {{ .Title }}">

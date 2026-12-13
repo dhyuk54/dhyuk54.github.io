@@ -6,6 +6,7 @@
   {{- /* 标签 / 分类页：和首页一样，隐藏系列里的分篇，只显示系列入口那一篇 */ -}}
   {{- $pages := where .RegularPages "Params.hiddenInHomeList" "!=" true }}
   {{- $title := cond (eq .Data.Plural "tags") (printf "# %s" .Title) .Title }}
-  {{- partial "feed.html" (dict "page" . "pages" $pages "title" $title "active" "tag") }}
+  {{- $active := cond (and (eq .Data.Plural "categories") (eq .Title "论文笔记")) "papers" "tag" }}
+  {{- partial "feed.html" (dict "page" . "pages" $pages "title" $title "active" $active "total" (len .RegularPages)) }}
 {{- end }}
 {{- end }}

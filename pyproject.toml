@@ -8,6 +8,8 @@ dependencies = []
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+# 只检查 scripts/ 和 tests/：博客文章里的代码块是笔记内容，不按代码风格改
+extend-exclude = ["content", "themes", "public", "static", "layouts", "assets"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]

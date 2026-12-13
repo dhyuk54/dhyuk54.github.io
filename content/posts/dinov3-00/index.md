@@ -6,7 +6,11 @@ categories: [论文笔记]
 series: ["DINOv3"]
 weight: 0
 tags: ["DINOv3", "自监督", "ViT"]
-summary: "建议阅读顺序：6（全景）→ 4 → 5 → 7 → 3 → 1 → 2。"
+summary: "DINOv3 = 沿用 DINOv2 的自监督训练方法，把模型放大到 7B、数据放大到 17 亿张图，再用一个新损失 Gram anchoring 修复「训得越久、局部特征越差」的问题，最后蒸馏出一系列小模型。"
+cover:
+  image: "figures/dinov3_fig1.png"
+  alt: "DINOv3"
+  hiddenInSingle: true
 paper:
   title: "DINOv3"
   arxiv: "2508.10104"

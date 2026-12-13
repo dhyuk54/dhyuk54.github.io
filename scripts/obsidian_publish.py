@@ -77,6 +77,46 @@ class Options:
     tags: list[str]
     meta: PaperMeta
     publish: bool
+    summary: str | None = None  # 目录篇（00）的摘要；默认取第 01 篇的摘要
+    cover: str | None = None  # 目录篇的封面图文件名；默认自动挑选
+
+
+@dataclass
+class Rendered:
+    """A note after link rewriting, before front matter is attached."""
+
+    note: Note
+    body: str
+    figures: list[str]
+
+
+FIG1_RE = re.compile(r"fig0*1(?!\d)", re.IGNORECASE)
+
+
+def pick_cover(folder: Path, figures: list[str], opts: Options) -> str | None:
+    """Choose the series cover: ``--cover`` if given, else the paper's Figure 1.
+
+    Args:
+        folder: Paper folder (source of figures).
+        figures: Referenced figures (``figures/x.png``) in note order.
+        opts: Run-wide options.
+
+    Returns:
+        A ``figures/...`` path, or None when the series references no figure.
+
+    Raises:
+        ValueError: If ``--cover`` names a file missing from ``figures/``.
+    """
+    if opts.cover:
+        rel = f"figures/{opts.cover.removeprefix('figures/')}"
+        if not (folder / rel).is_file():
+            raise ValueError(f"--cover not found: {folder / rel}")
+        return rel
+    own = opts.slug.replace("-", "").lower()
+    fig1 = [f for f in figures if FIG1_RE.search(PurePosixPath(f).stem)]
+    # 优先本论文自己的 Figure 1（文件名带 slug），其次任意 Figure 1，最后第一张图
+    preferred = [f for f in fig1 if own in PurePosixPath(f).stem.lower()]
+    return next(iter(preferred + fig1 + figures), None)
 
 
 def heading_anchor(text: str) -> str:
@@ -311,7 +351,9 @@ def _q(value: str) -> str:
     return json.dumps(value, ensure_ascii=False)
 
 
-def front_matter(note: Note, summary: str, series: str, now: str, opts: Options) -> str:
+def front_matter(
+    note: Note, summary: str, series: str, now: str, opts: Options, cover: str | None = None
+) -> str:
     """Render the YAML front matter block.
 
     Args:
@@ -320,6 +362,7 @@ def front_matter(note: Note, summary: str, series: str, now: str, opts: Options)
         series: Series name (the source folder name).
         now: ISO 8601 timestamp.
         opts: Run-wide options.
+        cover: Cover image (``figures/...``) for the card; only for the overview.
 
     Returns:
         Front matter including the ``---`` delimiters.
@@ -338,6 +381,14 @@ def front_matter(note: Note, summary: str, series: str, now: str, opts: Options)
     lines.append(f"summary: {_q(summary or note.title)}")
     if note.num != 0:
         lines.append("hiddenInHomeList: true")
+    if cover:
+        # 只用作首页卡片封面，文章页本身不再重复显示这张图
+        lines += [
+            "cover:",
+            f"  image: {_q(cover)}",
+            f"  alt: {_q(series)}",
+            "  hiddenInSingle: true",
+        ]
     paper = {k: v for k, v in vars(opts.meta).items() if v}
     if paper:
         lines.append("paper:")
@@ -359,15 +410,24 @@ def render_bundles(folder: Path, notes: list[Note], opts: Options, now: str) -> 
         One bundle per note.
     """
     by_stem = {n.stem: n for n in notes}
-    bundles: list[Bundle] = []
+    rendered: list[Rendered] = []
     for note in notes:
         rewriter = LinkRewriter(folder, opts.slug, opts.meta.arxiv, by_stem, note)
-        body = rewriter.rewrite(note.body)
-        head = front_matter(note, make_summary(body), folder.name, now, opts)
-        markdown = f"{head}\n\n{body.strip()}\n"
-        bundles.append(
-            Bundle(f"{opts.slug}-{note.num:02d}", note.stem, markdown, list(rewriter.figures))
-        )
+        rendered.append(Rendered(note, rewriter.rewrite(note.body), list(rewriter.figures)))
+    # 先处理完所有笔记，才能从整个系列用到的图里挑封面
+    cover = pick_cover(folder, [f for r in rendered for f in r.figures], opts)
+    summaries = {r.note.num: make_summary(r.body) for r in rendered}
+    bundles: list[Bundle] = []
+    for r in rendered:
+        summary, figures, card = summaries[r.note.num], r.figures, None
+        if r.note.num == 0:
+            # 目录篇是首页上唯一的卡片：摘要用论文介绍（第 01 篇），并配封面
+            summary = opts.summary or summaries.get(1) or summary
+            card = cover
+            figures = figures + [cover] if cover and cover not in figures else figures
+        head = front_matter(r.note, summary, folder.name, now, opts, card)
+        markdown = f"{head}\n\n{r.body.strip()}\n"
+        bundles.append(Bundle(f"{opts.slug}-{r.note.num:02d}", r.note.stem, markdown, figures))
     return bundles
 
 
@@ -440,6 +500,8 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     p.add_argument("--arxiv")
     p.add_argument("--code")
     p.add_argument("--venue")
+    p.add_argument("--summary", help="目录篇（首页卡片）的摘要，默认取第 01 篇的摘要")
+    p.add_argument("--cover", help="目录篇封面图（figures/ 下的文件名），默认自动选 Figure 1")
     p.add_argument("--blog", type=Path, default=Path(__file__).resolve().parent.parent)
     p.add_argument("--publish", action="store_true")
     p.add_argument("--force", action="store_true")
@@ -465,7 +527,7 @@ def main(argv: list[str] | None = None) -> int:
         logger.error("not a directory: %s", args.paper_folder)
         return 2
     meta = PaperMeta(args.paper_title, args.arxiv, args.code, args.venue)
-    opts = Options(args.slug, args.tags, meta, args.publish)
+    opts = Options(args.slug, args.tags, meta, args.publish, args.summary, args.cover)
     try:
         return publish(args.paper_folder, args.blog, opts, args.force, args.dry_run)
     except ValueError as exc:
