@@ -1,3 +1,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Sans:wght@400;500;600&family=Inter:wght@400;500&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap">
+{{- /* 先渲染正文，才知道这一页有没有公式；有公式才加载 KaTeX 样式 */ -}}
+{{- $noop := .WordCount }}
+{{- if .Page.Store.Get "hasMath" }}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.4/dist/katex.min.css" integrity="sha384-u1zONI5gPXUx0UKI62c75/zww972y0v2rSK5ZYlVdS6xEuWDeZWUI66v6t1gvlXJ" crossorigin="anonymous">
+{{- end }}

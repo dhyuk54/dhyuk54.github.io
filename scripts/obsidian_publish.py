@@ -1,0 +1,477 @@
+"""Publish one Obsidian paper-notes folder into a Hugo blog as a series of draft posts.
+
+Each numbered note ``NN_xxx.md`` becomes a leaf bundle
+``content/posts/<slug>-<NN>/index.md`` with Hugo front matter, rewritten
+internal links and the figures it actually references.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import re
+import shutil
+import sys
+import unicodedata
+from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path, PurePosixPath
+from urllib.parse import quote, unquote
+from zoneinfo import ZoneInfo
+
+logger = logging.getLogger("obsidian_publish")
+
+SLUG_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+NOTE_FILE_RE = re.compile(r"^(\d{2})_.*\.md$")
+H1_RE = re.compile(r"\A\s*#[ \t]+(.+?)[ \t]*(?:\n|\Z)")
+TITLE_PREFIX_RE = re.compile(r"^\d+\s*·\s*")
+SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
+FENCE_RE = re.compile(
+    r"^(?P<f>`{3,}|~{3,})[^\n]*\n.*?(?:^(?P=f)[`~]*[ \t]*$|\Z)", re.MULTILINE | re.DOTALL
+)
+INLINE_CODE_RE = re.compile(r"(`+)(?!`)(.+?)(?<!`)\1(?!`)")
+PLACEHOLDER_RE = re.compile(r"\x00(\d+)\x00")
+EMBED_RE = re.compile(r"!\[\[([^\]|]+?)(?:\|[^\]]*)?\]\]")
+MD_LINK_RE = re.compile(r"(!?)\[([^\]]*)\]\(([^)\s]*)(?:\s+\"[^\"]*\")?\)")
+WIKILINK_RE = re.compile(r"\[\[([^\]|#\\]*)(?:#([^\]|]*?))?(?:\\?\|([^\]]*))?\]\]")
+SKIP_BLOCK_RE = re.compile(r"^(#|>|\||!|<|---|\*\*\*|\$\$|([-*+]|\d+\.)\s|\*[^*].*\*$)")
+SUMMARY_MAX = 120
+
+
+@dataclass(frozen=True)
+class PaperMeta:
+    """Optional paper metadata emitted under the ``paper`` front matter key."""
+
+    title: str | None = None
+    arxiv: str | None = None
+    code: str | None = None
+    venue: str | None = None
+
+
+@dataclass(frozen=True)
+class Note:
+    """One numbered note of the source folder, with its H1 already removed."""
+
+    num: int
+    stem: str
+    title: str
+    body: str
+
+
+@dataclass
+class Bundle:
+    """A fully rendered Hugo page bundle, ready to be written."""
+
+    name: str
+    source: str
+    markdown: str
+    figures: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class Options:
+    """Run-wide publishing options."""
+
+    slug: str
+    tags: list[str]
+    meta: PaperMeta
+    publish: bool
+
+
+def heading_anchor(text: str) -> str:
+    """Return Hugo's default ("github" style) heading ID for ``text``.
+
+    Args:
+        text: Heading text, optionally URL-encoded.
+
+    Returns:
+        Lowercased text with spaces as ``-`` and punctuation (except ``-``/``_``) dropped.
+    """
+    out: list[str] = []
+    for ch in unquote(text).strip().lower():
+        if ch.isspace():
+            out.append("-")
+        elif ch.isalnum() or ch in "-_" or unicodedata.category(ch).startswith("M"):
+            out.append(ch)
+    return "".join(out)
+
+
+def mask_code(text: str) -> tuple[str, list[str]]:
+    """Replace fenced code blocks and inline code spans with numeric placeholders.
+
+    Args:
+        text: Markdown source.
+
+    Returns:
+        The masked text and the list of original code snippets (index = placeholder id).
+    """
+    store: list[str] = []
+
+    def stash(m: re.Match[str]) -> str:
+        store.append(m.group(0))
+        return f"\x00{len(store) - 1}\x00"
+
+    return INLINE_CODE_RE.sub(stash, FENCE_RE.sub(stash, text)), store
+
+
+def unmask_code(text: str, store: list[str]) -> str:
+    """Restore the snippets removed by :func:`mask_code`.
+
+    Args:
+        text: Masked text.
+        store: Snippets returned by :func:`mask_code`.
+
+    Returns:
+        The text with all code restored byte-for-byte.
+    """
+    return PLACEHOLDER_RE.sub(lambda m: store[int(m.group(1))], text)
+
+
+@dataclass
+class LinkRewriter:
+    """Rewrites links, embeds and figure references of one note."""
+
+    folder: Path
+    slug: str
+    arxiv: str | None
+    notes: dict[str, Note]
+    current: Note
+    figures: dict[str, None] = field(default_factory=dict)
+
+    def rewrite(self, body: str) -> str:
+        """Apply transforms 1-5 to ``body`` while leaving code untouched.
+
+        Args:
+            body: Note body without its H1.
+
+        Returns:
+            The transformed body.
+        """
+        masked, store = mask_code(body)
+        masked = EMBED_RE.sub(self._embed, masked)
+        masked = MD_LINK_RE.sub(self._md_link, masked)
+        masked = WIKILINK_RE.sub(self._wikilink, masked)
+        return unmask_code(masked, store)
+
+    def _warn(self, msg: str) -> None:
+        logger.warning("%s: %s", self.current.stem, msg)
+
+    def _lookup(self, target: str) -> Note | None:
+        """Find a sibling note by file name or stem (no directory part allowed)."""
+        path = PurePosixPath(unquote(target).strip())
+        if str(path.parent) != ".":
+            return None
+        stem = path.name[:-3] if path.name.endswith(".md") else path.name
+        return self.notes.get(stem)
+
+    def _url(self, note: Note, fragment: str | None) -> str:
+        url = f"/posts/{self.slug}-{note.num:02d}/"
+        return f"{url}#{heading_anchor(fragment)}" if fragment else url
+
+    def _use_figure(self, rel: str) -> bool:
+        """Record a referenced figure; warn and return False when it is missing."""
+        root = (self.folder / "figures").resolve()
+        source = (self.folder / rel).resolve()
+        if not source.is_relative_to(root) or not source.is_file():
+            self._warn(f"missing image {rel}")
+            return False
+        self.figures[rel] = None
+        return True
+
+    def _embed(self, m: re.Match[str]) -> str:
+        name = m.group(1).strip().removeprefix("figures/")
+        if not self._use_figure(f"figures/{name}"):
+            return ""
+        return f"![](figures/{quote(name)})"
+
+    def _md_link(self, m: re.Match[str]) -> str:
+        bang, text, target = m.groups()
+        if SCHEME_RE.match(target) or target.startswith("#"):
+            return m.group(0)
+        if bang:
+            rel = unquote(target)
+            if rel.startswith("figures/"):
+                self._use_figure(rel)
+            return m.group(0)
+        path, _, fragment = target.partition("#")
+        if path.lower().endswith(".pdf"):
+            return self._pdf_link(text, path)
+        if not path.lower().endswith(".md"):
+            return m.group(0)
+        note = self._lookup(path)
+        if note is None:
+            self._warn(f"link to note outside this folder: {target}")
+            return text
+        # 目录表里的链接文字常常只是文件名（01_xxx.md），发布时换成笔记标题
+        is_filename = text.strip() in {unquote(path), note.stem}
+        label = note.title if not text or is_filename else text
+        return f"[{label}]({self._url(note, fragment)})"
+
+    def _pdf_link(self, text: str, path: str) -> str:
+        if self.arxiv and self.arxiv in unquote(path):
+            return f"[{text}](https://arxiv.org/abs/{self.arxiv})"
+        return text
+
+    def _wikilink(self, m: re.Match[str]) -> str:
+        target, fragment, alias = (g.strip() if g else g for g in m.groups())
+        if not target:
+            return f"[{alias or fragment}](#{heading_anchor(fragment or '')})"
+        note = self._lookup(target)
+        if note is None:
+            self._warn(f"wikilink to note outside this folder: [[{target}]]")
+            return alias or target
+        return f"[{alias or note.title}]({self._url(note, fragment)})"
+
+
+def plain_text(block: str) -> str:
+    """Strip light markdown/LaTeX markup from a paragraph.
+
+    Args:
+        block: Paragraph source.
+
+    Returns:
+        Single-line plain text.
+    """
+    text = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", block)
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    text = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", text)
+    text = re.sub(r"[`*$\\]|~~", "", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def make_summary(body: str) -> str:
+    """Return the first plain-text paragraph of ``body``, at most 120 characters.
+
+    Headings, blockquotes, tables, lists, images and italic captions are skipped.
+
+    Args:
+        body: Transformed note body.
+
+    Returns:
+        The summary, or an empty string when no paragraph exists.
+    """
+    for block in re.split(r"\n\s*\n", FENCE_RE.sub("", body)):
+        block = block.strip()
+        if not block or SKIP_BLOCK_RE.match(block):
+            continue
+        text = plain_text(block)
+        if text:
+            return text if len(text) <= SUMMARY_MAX else text[: SUMMARY_MAX - 1] + "…"
+    return ""
+
+
+def split_h1(text: str, fallback: str) -> tuple[str, str]:
+    """Split a note into title and body, removing the H1 and its ``NN · `` prefix.
+
+    Args:
+        text: Raw note text.
+        fallback: Title to use when the note has no H1.
+
+    Returns:
+        ``(title, body)``.
+    """
+    m = H1_RE.match(text)
+    if m is None:
+        return fallback, text
+    return TITLE_PREFIX_RE.sub("", m.group(1)), text[m.end() :].lstrip("\n")
+
+
+def load_notes(folder: Path) -> list[Note]:
+    """Read all numbered notes (including ``00_目录.md``) of a paper folder.
+
+    Args:
+        folder: Paper folder.
+
+    Returns:
+        Notes sorted by number.
+
+    Raises:
+        ValueError: If no notes exist or two notes share a number.
+    """
+    notes: list[Note] = []
+    for path in sorted(folder.iterdir()):
+        m = NOTE_FILE_RE.match(path.name)
+        if m is None:
+            continue
+        num = int(m.group(1))
+        fallback = f"{folder.name} 学习笔记 · 目录" if num == 0 else path.stem
+        title, body = split_h1(path.read_text(encoding="utf-8"), fallback)
+        notes.append(Note(num, path.stem, title, body))
+    if not notes:
+        raise ValueError(f"no NN_*.md notes found in {folder}")
+    nums = [n.num for n in notes]
+    if len(set(nums)) != len(nums):
+        raise ValueError(f"duplicate note numbers in {folder}")
+    return notes
+
+
+def _q(value: str) -> str:
+    """Quote a string as a YAML double-quoted scalar."""
+    return json.dumps(value, ensure_ascii=False)
+
+
+def front_matter(note: Note, summary: str, series: str, now: str, opts: Options) -> str:
+    """Render the YAML front matter block.
+
+    Args:
+        note: The note being published.
+        summary: Plain-text summary.
+        series: Series name (the source folder name).
+        now: ISO 8601 timestamp.
+        opts: Run-wide options.
+
+    Returns:
+        Front matter including the ``---`` delimiters.
+    """
+    lines = [
+        "---",
+        f"title: {_q(note.title)}",
+        f"date: {now}",
+        f"draft: {'false' if opts.publish else 'true'}",
+        "categories: [论文笔记]",
+        f"series: [{_q(series)}]",
+        f"weight: {note.num}",
+    ]
+    if opts.tags:
+        lines.append(f"tags: [{', '.join(_q(t) for t in opts.tags)}]")
+    lines.append(f"summary: {_q(summary or note.title)}")
+    if note.num != 0:
+        lines.append("hiddenInHomeList: true")
+    paper = {k: v for k, v in vars(opts.meta).items() if v}
+    if paper:
+        lines.append("paper:")
+        lines.extend(f"  {k}: {_q(v)}" for k, v in paper.items())
+    lines.append("---")
+    return "\n".join(lines)
+
+
+def render_bundles(folder: Path, notes: list[Note], opts: Options, now: str) -> list[Bundle]:
+    """Render every note into a :class:`Bundle`.
+
+    Args:
+        folder: Paper folder (source of figures).
+        notes: Notes from :func:`load_notes`.
+        opts: Run-wide options.
+        now: ISO 8601 timestamp shared by all posts.
+
+    Returns:
+        One bundle per note.
+    """
+    by_stem = {n.stem: n for n in notes}
+    bundles: list[Bundle] = []
+    for note in notes:
+        rewriter = LinkRewriter(folder, opts.slug, opts.meta.arxiv, by_stem, note)
+        body = rewriter.rewrite(note.body)
+        head = front_matter(note, make_summary(body), folder.name, now, opts)
+        markdown = f"{head}\n\n{body.strip()}\n"
+        bundles.append(
+            Bundle(f"{opts.slug}-{note.num:02d}", note.stem, markdown, list(rewriter.figures))
+        )
+    return bundles
+
+
+def write_bundle(bundle: Bundle, folder: Path, posts_dir: Path) -> None:
+    """Write one bundle (index.md plus referenced figures) under ``posts_dir``.
+
+    Args:
+        bundle: Rendered bundle.
+        folder: Paper folder (source of figures).
+        posts_dir: ``content/posts`` directory of the blog.
+    """
+    target = posts_dir / bundle.name
+    target.mkdir(parents=True, exist_ok=True)
+    (target / "index.md").write_text(bundle.markdown, encoding="utf-8")
+    for rel in bundle.figures:
+        dest = target / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(folder / rel, dest)
+
+
+def publish(folder: Path, blog: Path, opts: Options, force: bool, dry_run: bool) -> int:
+    """Render and (unless dry-running) write all bundles.
+
+    Args:
+        folder: Paper folder.
+        blog: Hugo blog root.
+        opts: Run-wide options.
+        force: Overwrite existing bundles.
+        dry_run: Only log the plan.
+
+    Returns:
+        Process exit code.
+    """
+    now = datetime.now(ZoneInfo("Asia/Tokyo")).replace(microsecond=0).isoformat()
+    bundles = render_bundles(folder, load_notes(folder), opts, now)
+    posts_dir = blog / "content" / "posts"
+    existing = [b.name for b in bundles if (posts_dir / b.name).exists()]
+    for b in bundles:
+        mark = " [EXISTS]" if b.name in existing else ""
+        logger.info(
+            "plan: %s <- %s (%d figures)%s", posts_dir / b.name, b.source, len(b.figures), mark
+        )
+    if dry_run:
+        return 0
+    if existing and not force:
+        logger.error(
+            "refusing to overwrite existing bundles (use --force): %s", ", ".join(existing)
+        )
+        return 1
+    for b in bundles:
+        write_bundle(b, folder, posts_dir)
+    logger.info("wrote %d bundles (draft=%s)", len(bundles), str(not opts.publish).lower())
+    return 0
+
+
+def parse_args(argv: list[str] | None) -> argparse.Namespace:
+    """Parse command-line arguments.
+
+    Args:
+        argv: Argument list, or None for ``sys.argv``.
+
+    Returns:
+        Parsed namespace.
+    """
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("paper_folder", type=Path)
+    p.add_argument("--slug", required=True)
+    p.add_argument("--tags", nargs="*", default=[])
+    p.add_argument("--paper-title")
+    p.add_argument("--arxiv")
+    p.add_argument("--code")
+    p.add_argument("--venue")
+    p.add_argument("--blog", type=Path, default=Path(__file__).resolve().parent.parent)
+    p.add_argument("--publish", action="store_true")
+    p.add_argument("--force", action="store_true")
+    p.add_argument("--dry-run", action="store_true")
+    return p.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    """CLI entry point.
+
+    Args:
+        argv: Argument list, or None for ``sys.argv``.
+
+    Returns:
+        Process exit code.
+    """
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+    args = parse_args(argv)
+    if not SLUG_RE.match(args.slug):
+        logger.error("invalid --slug %r (expected lowercase-words-with-hyphens)", args.slug)
+        return 2
+    if not args.paper_folder.is_dir():
+        logger.error("not a directory: %s", args.paper_folder)
+        return 2
+    meta = PaperMeta(args.paper_title, args.arxiv, args.code, args.venue)
+    opts = Options(args.slug, args.tags, meta, args.publish)
+    try:
+        return publish(args.paper_folder, args.blog, opts, args.force, args.dry_run)
+    except ValueError as exc:
+        logger.error("%s", exc)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

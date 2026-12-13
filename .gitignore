@@ -3,3 +3,8 @@ resources/_gen/
 .hugo_build.lock
 .DS_Store
 .omc/
+__pycache__/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

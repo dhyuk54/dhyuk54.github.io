@@ -1,5 +1,5 @@
 {{- define "main" }}
 {{- $pages := where site.RegularPages "Type" "in" site.Params.mainSections }}
-{{- $pages = where $pages "Params.hiddenInHomeList" "!=" "true" }}
+{{- $pages = where $pages "Params.hiddenInHomeList" "!=" true }}
 {{- partial "feed.html" (dict "page" . "pages" $pages "title" (site.Params.heroTitle | default site.Title) "active" "latest") }}
 {{- end }}

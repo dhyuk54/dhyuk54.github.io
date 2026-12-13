@@ -1,3 +1,11 @@
 {{- define "main" }}
-{{- partial "feed.html" (dict "page" . "pages" .RegularPages "title" (printf "# %s" .Title) "active" "tag") }}
+{{- if eq .Data.Plural "series" }}
+  {{- /* 系列页：按 weight 顺序列出全部笔记（含不在首页显示的分篇） */ -}}
+  {{- partial "feed.html" (dict "page" . "pages" (sort .RegularPages "Weight") "title" .Title "active" "tag") }}
+{{- else }}
+  {{- /* 标签 / 分类页：和首页一样，隐藏系列里的分篇，只显示系列入口那一篇 */ -}}
+  {{- $pages := where .RegularPages "Params.hiddenInHomeList" "!=" true }}
+  {{- $title := cond (eq .Data.Plural "tags") (printf "# %s" .Title) .Title }}
+  {{- partial "feed.html" (dict "page" . "pages" $pages "title" $title "active" "tag") }}
+{{- end }}
 {{- end }}

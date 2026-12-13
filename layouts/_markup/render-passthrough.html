@@ -1,0 +1,13 @@
+{{- /* 构建时用 Hugo 内置的 KaTeX 渲染 LaTeX，浏览器端不需要跑 JS */ -}}
+{{- $block := eq .Type "block" }}
+{{- $opts := dict "output" "htmlAndMathml" "displayMode" $block }}
+{{- with try (transform.ToMath .Inner $opts) }}
+  {{- with .Err }}
+    {{- /* 单个公式写错时只警告、原样显示，不让整站构建失败 */ -}}
+    {{- warnf "KaTeX 无法渲染公式 %q（%s）：%s" $.Inner $.Position . }}
+    <code class="math-error">{{ $.Inner }}</code>
+  {{- else }}
+    {{- if $block }}<div class="math-block">{{ .Value }}</div>{{ else }}{{ .Value }}{{ end }}
+    {{- $.Page.Store.Set "hasMath" true }}
+  {{- end }}
+{{- end -}}

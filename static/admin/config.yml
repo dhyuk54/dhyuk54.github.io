@@ -51,10 +51,44 @@ collections:
         widget: boolean
         default: true
         hint: 关闭后保存，文章才会出现在博客上
+      - name: categories
+        label: 分类
+        widget: select
+        multiple: true
+        required: false
+        options: [论文笔记, 代码解读, 随笔]
       - name: tags
         label: 标签
         widget: list
         required: false
+      - name: paper
+        label: 论文信息
+        widget: object
+        required: false
+        collapsed: true
+        hint: 填了就会在文章顶部显示论文信息卡
+        fields:
+          - { name: title, label: 论文标题, widget: string, required: false }
+          - { name: venue, label: 会议/期刊, widget: string, required: false, hint: "例如 ICLR 2024" }
+          - { name: arxiv, label: arXiv 编号, widget: string, required: false, hint: "例如 2304.07193" }
+          - { name: url, label: 原文链接（非 arXiv 时）, widget: string, required: false }
+          - { name: code, label: 代码仓库, widget: string, required: false }
+      - name: series
+        label: 系列
+        widget: list
+        required: false
+        hint: 同一篇论文的多篇笔记填同一个名字，例如 DINOv2
+      - name: weight
+        label: 系列内顺序
+        widget: number
+        value_type: int
+        required: false
+      - name: hiddenInHomeList
+        label: 不在首页显示
+        widget: boolean
+        default: false
+        required: false
+        hint: 系列里的分篇建议打开，首页只显示系列的目录篇
       - name: summary
         label: 摘要
         widget: text

@@ -462,3 +462,162 @@ body.list {
         padding: 0 16px;
     }
 }
+
+/* ============================================================
+   研究笔记：公式 / callout / 论文信息卡 / 系列目录
+   ============================================================ */
+
+/* ---------- 公式 ---------- */
+.post-content .katex {
+    font-size: 1.05em;
+}
+
+.post-content .math-block {
+    margin: 20px 0;
+    overflow-x: auto; /* 长公式横向滚动，不撑破移动端布局 */
+    overflow-y: hidden;
+    padding: 4px 0;
+}
+
+.post-content .math-error {
+    color: oklch(0.72 0.17 25);
+}
+
+/* ---------- Callout ---------- */
+.post-content .callout {
+    --tone: oklch(0.72 0.12 250);
+    margin: 24px 0;
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--tone);
+    background: oklch(0.16 0 0);
+}
+
+.post-content .callout-tip { --tone: oklch(0.76 0.14 160); }
+.post-content .callout-warn { --tone: oklch(0.8 0.14 80); }
+.post-content .callout-danger { --tone: oklch(0.7 0.17 25); }
+.post-content .callout-muted { --tone: var(--fg-3); }
+
+.post-content .callout-title {
+    margin: 0 0 6px;
+    color: var(--tone);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.post-content details.callout > summary {
+    cursor: pointer;
+    list-style: none;
+}
+
+.post-content details.callout > summary::before {
+    content: "▸ ";
+}
+
+.post-content details.callout[open] > summary::before {
+    content: "▾ ";
+}
+
+.post-content .callout-body > :last-child {
+    margin-bottom: 0;
+}
+
+/* ---------- 论文信息卡 ---------- */
+.paper-card {
+    margin: 0 0 20px;
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+}
+
+.paper-card-label,
+.series-nav-label,
+.series-nav-count {
+    color: var(--fg-3);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.paper-card-title {
+    margin: 6px 0 12px;
+    color: var(--fg);
+    font-family: var(--font-title);
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.paper-card-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.paper-chip {
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    color: var(--fg-2);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+}
+
+a.paper-chip:hover {
+    border-color: var(--fg-3);
+    color: var(--fg);
+}
+
+/* ---------- 系列目录 ---------- */
+.series-nav {
+    margin: 0 0 24px;
+    border: 1px solid var(--line);
+}
+
+.series-nav > summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.series-nav > summary a {
+    color: var(--fg);
+    font-family: var(--font-title);
+    font-weight: 500;
+}
+
+.series-nav-count {
+    margin-left: auto;
+}
+
+.series-nav ol {
+    margin: 0;
+    padding: 4px 20px 14px 44px;
+    border-top: 1px solid var(--line);
+}
+
+.series-nav li {
+    padding: 5px 0;
+    color: var(--fg-3);
+}
+
+.series-nav li a {
+    color: var(--fg-2);
+}
+
+.series-nav li a:hover,
+.series-nav li.current a {
+    color: var(--fg);
+}
+
+.series-nav li.current a::after {
+    content: "  ← 当前";
+    color: var(--fg-3);
+    font-family: var(--font-mono);
+    font-size: 11px;
+}

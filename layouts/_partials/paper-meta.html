@@ -1,0 +1,37 @@
+{{- /* 文章顶部：论文信息卡（front matter 的 paper 字段）+ 系列目录（series 字段） */ -}}
+{{- with .Params.paper }}
+<aside class="paper-card">
+  <div class="paper-card-label">论文</div>
+  {{- with .title }}<div class="paper-card-title">{{ . }}</div>{{ end }}
+  <div class="paper-card-links">
+    {{- with .venue }}<span class="paper-chip">{{ . }}</span>{{ end }}
+    {{- with .arxiv }}
+    <a class="paper-chip" href="https://arxiv.org/abs/{{ . }}" target="_blank" rel="noopener">arXiv {{ . }} ↗</a>
+    <a class="paper-chip" href="https://arxiv.org/pdf/{{ . }}" target="_blank" rel="noopener">PDF ↗</a>
+    {{- end }}
+    {{- with .url }}<a class="paper-chip" href="{{ . }}" target="_blank" rel="noopener">原文 ↗</a>{{ end }}
+    {{- with .code }}<a class="paper-chip" href="{{ . }}" target="_blank" rel="noopener">代码 ↗</a>{{ end }}
+  </div>
+</aside>
+{{- end }}
+
+{{- with .GetTerms "series" }}
+{{- $term := index . 0 }}
+{{- $parts := sort $term.Pages "Weight" }}
+{{- if gt (len $parts) 1 }}
+<details class="series-nav" {{ if le (len $parts) 10 }}open{{ end }}>
+  <summary>
+    <span class="series-nav-label">系列</span>
+    <a href="{{ $term.RelPermalink }}">{{ $term.LinkTitle }}</a>
+    <span class="series-nav-count">{{ len $parts }} 篇</span>
+  </summary>
+  <ol>
+    {{- range $parts }}
+    <li {{ if eq .RelPermalink $.RelPermalink }}class="current" aria-current="page"{{ end }}>
+      <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+    </li>
+    {{- end }}
+  </ol>
+</details>
+{{- end }}
+{{- end }}
