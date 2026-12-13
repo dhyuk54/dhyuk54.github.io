@@ -11,10 +11,11 @@ enableRobotsTXT: true
 pagination:
   pagerSize: 10
 
+disableKinds: [rss] # 不提供 RSS 订阅（首页、分类、标签都不生成 index.xml）
+
 outputs:
   home:
     - HTML
-    - RSS
     - JSON # 站内搜索依赖这个 JSON 索引
 
 params:
@@ -42,8 +43,6 @@ params:
       url: https://github.com/dhyuk54
     - name: kaggle
       url: https://www.kaggle.com/dhyuk54
-    - name: rss
-      url: /index.xml
 
   editPost:
     URL: https://github.com/dhyuk54/dhyuk54.github.io/blob/main/content
