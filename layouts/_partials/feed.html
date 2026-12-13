@@ -1,18 +1,24 @@
 {{- /* 首页与标签页共用：大标题 → 标签栏 → 卡片网格 → 分页
-       参数 dict: page, pages, title, active("latest"|"papers"|"tag"), total(可选：真实篇数), lead(可选：标题下方的 HTML) */ -}}
+       参数 dict: page, pages, title, filter(可选："all" 或类型名，显示类型筛选栏), total(可选：真实篇数), lead(可选：标题下方的 HTML)
+       顶栏管全站导航；这里的标签栏只做「当前列表按类型筛选」，不重复顶栏的链接 */ -}}
+{{- $ctx := . }}
 {{- $page := .page }}
 {{- $paginator := $page.Paginate .pages }}
 <section class="feed">
   <h1 class="feed-title">{{ .title }}</h1>
   {{- with .lead }}<div class="feed-lead">{{ . }}</div>{{ end }}
   <div class="feed-tabs">
+    {{- with $ctx.filter }}
     <nav class="tabs">
-      <a href="{{ "" | relLangURL }}" {{ if eq .active "latest" }}class="active"{{ end }}>最新</a>
-      <a href="{{ "categories/论文笔记/" | relLangURL }}" {{ if eq .active "papers" }}class="active"{{ end }}>论文</a>
-      <a href="{{ "topics/" | relLangURL }}" {{ if eq .active "topics" }}class="active"{{ end }}>分类</a>
-      <a href="{{ "archives/" | relLangURL }}">归档</a>
-      <a href="{{ "tags/" | relLangURL }}" {{ if eq .active "tag" }}class="active"{{ end }}>标签</a>
+      <a href="{{ "" | relLangURL }}" {{ if eq . "all" }}class="active"{{ end }}>全部</a>
+      {{- /* 固定顺序，只显示已经有文章的类型 */ -}}
+      {{- range $name := slice "论文笔记" "概念笔记" "代码解读" "随笔" }}
+        {{- with site.GetPage (printf "/categories/%s" $name) }}
+          {{- if .Pages }}<a href="{{ .RelPermalink }}" {{ if eq $ctx.filter $name }}class="active"{{ end }}>{{ $name }}</a>{{ end }}
+        {{- end }}
+      {{- end }}
     </nav>
+    {{- end }}
     <span class="feed-count">{{ .total | default (len .pages) }} 篇文章</span>
   </div>
   <div class="card-grid">

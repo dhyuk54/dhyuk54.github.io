@@ -3,15 +3,8 @@
 {{- $known := slice }}
 <section class="feed">
   <h1 class="feed-title">分类</h1>
-  <div class="feed-tabs">
-    <nav class="tabs">
-      <a href="{{ "" | relLangURL }}">最新</a>
-      <a href="{{ "categories/论文笔记/" | relLangURL }}">论文</a>
-      <a href="{{ "topics/" | relLangURL }}" class="active">分类</a>
-      <a href="{{ "archives/" | relLangURL }}">归档</a>
-      <a href="{{ "tags/" | relLangURL }}">标签</a>
-    </nav>
-  </div>
+  {{- $nodes := 0 }}{{ range hugo.Data.topics }}{{ $nodes = add $nodes 1 (len (.children | default slice)) }}{{ end }}
+  <div class="feed-tabs"><span class="feed-count">{{ $nodes }} 个分类</span></div>
   <div class="topic-grid">
     {{- range $node := hugo.Data.topics }}
     {{- $known = $known | append (lower $node.name) }}

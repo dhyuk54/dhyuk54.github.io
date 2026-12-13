@@ -5,15 +5,15 @@
   {{- $pages := where $all "Params.hiddenInHomeList" "!=" true }}
   {{- $fam := partial "topic/family.html" .Title }}
   {{- $lead := partial "topic/lead.html" (dict "name" .Title "fam" $fam) }}
-  {{- partial "feed.html" (dict "page" . "pages" $pages "title" .Title "active" "topics" "total" (len $all) "lead" $lead) }}
+  {{- partial "feed.html" (dict "page" . "pages" $pages "title" .Title "total" (len $all) "lead" $lead) }}
 {{- else if eq .Data.Plural "series" }}
   {{- /* 系列页：按 weight 顺序列出全部笔记（含不在首页显示的分篇） */ -}}
-  {{- partial "feed.html" (dict "page" . "pages" (sort .RegularPages "Weight") "title" .Title "active" "tag") }}
+  {{- partial "feed.html" (dict "page" . "pages" (sort .RegularPages "Weight") "title" .Title) }}
 {{- else }}
   {{- /* 标签 / 分类页：和首页一样，隐藏系列里的分篇，只显示系列入口那一篇 */ -}}
   {{- $pages := where .RegularPages "Params.hiddenInHomeList" "!=" true }}
   {{- $title := cond (eq .Data.Plural "tags") (printf "# %s" .Title) .Title }}
-  {{- $active := cond (and (eq .Data.Plural "categories") (eq .Title "论文笔记")) "papers" "tag" }}
-  {{- partial "feed.html" (dict "page" . "pages" $pages "title" $title "active" $active "total" (len .RegularPages)) }}
+  {{- $filter := cond (eq .Data.Plural "categories") .Title "" }}
+  {{- partial "feed.html" (dict "page" . "pages" $pages "title" $title "filter" $filter "total" (len .RegularPages)) }}
 {{- end }}
 {{- end }}

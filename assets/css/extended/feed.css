@@ -741,3 +741,8 @@ a.paper-chip:hover {
     padding: 20px;
     overflow-x: auto;
 }
+
+/* 标签栏只剩篇数时（标签 / 系列 / 分类页），篇数仍靠右 */
+.feed-count {
+    margin-left: auto;
+}

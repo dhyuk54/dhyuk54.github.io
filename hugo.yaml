@@ -61,9 +61,6 @@ menu:
       identifier: home
       url: /
       weight: 10
-    - name: 论文
-      url: /categories/论文笔记/
-      weight: 15
     - name: 分类
       url: /topics/
       weight: 18

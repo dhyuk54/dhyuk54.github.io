@@ -2,5 +2,5 @@
 {{- $all := where site.RegularPages "Type" "in" site.Params.mainSections }}
 {{- /* 系列分篇不单独占卡片，但计入文章总数 */ -}}
 {{- $pages := where $all "Params.hiddenInHomeList" "!=" true }}
-{{- partial "feed.html" (dict "page" . "pages" $pages "title" (site.Params.heroTitle | default site.Title) "active" "latest" "total" (len $all)) }}
+{{- partial "feed.html" (dict "page" . "pages" $pages "title" (site.Params.heroTitle | default site.Title) "filter" "all" "total" (len $all)) }}
 {{- end }}
