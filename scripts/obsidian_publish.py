@@ -204,6 +204,8 @@ class LinkRewriter:
     notes: dict[str, Note]
     current: Note
     figures: dict[str, None] = field(default_factory=dict)
+    # 博客里已发布的其他系列：(系列名, 篇号) → URL，用来解析跨系列链接
+    published: dict[tuple[str, int], str] = field(default_factory=dict)
 
     def rewrite(self, body: str) -> str:
         """Apply transforms 1-5 to ``body`` while leaving code untouched.
@@ -230,6 +232,15 @@ class LinkRewriter:
             return None
         stem = path.name[:-3] if path.name.endswith(".md") else path.name
         return self.notes.get(stem)
+
+    def _external(self, target: str, fragment: str | None) -> str | None:
+        """Resolve ``<...>/<Series>/<NN>_<stem>`` to an already published post URL."""
+        parts = PurePosixPath(unquote(target).strip()).parts
+        m = NOTE_FILE_RE.match(parts[-1] if parts[-1].endswith(".md") else f"{parts[-1]}.md")
+        if len(parts) < 2 or not m:
+            return None
+        url = self.published.get((parts[-2], int(m.group(1))))
+        return f"{url}#{heading_anchor(fragment)}" if url and fragment else url
 
     def _url(self, note: Note, fragment: str | None) -> str:
         url = f"/posts/{self.slug}-{note.num:02d}/"
@@ -267,6 +278,8 @@ class LinkRewriter:
             return m.group(0)
         note = self._lookup(path)
         if note is None:
+            if url := self._external(path, fragment):
+                return f"[{text}]({url})"
             self._warn(f"link to note outside this folder: {target}")
             return text
         # 目录表里的链接文字常常只是文件名（01_xxx.md），发布时换成笔记标题
@@ -285,7 +298,9 @@ class LinkRewriter:
             return f"[{alias or fragment}](#{heading_anchor(fragment or '')})"
         note = self._lookup(target)
         if note is None:
-            self._warn(f"wikilink to note outside this folder: [[{target}]]")
+            if url := self._external(target, fragment):
+                return f"[{alias or PurePosixPath(target).name}]({url})"
+            self._warn(f"wikilink to unpublished note outside this folder: [[{target}]]")
             return alias or target
         return f"[{alias or note.title}]({self._url(note, fragment)})"
 
@@ -425,7 +440,36 @@ def front_matter(
     return "\n".join(lines)
 
 
-def render_bundles(folder: Path, notes: list[Note], opts: Options, now: str) -> list[Bundle]:
+SERIES_FM_RE = re.compile(r'^series: \["(.+?)"\]', re.MULTILINE)
+WEIGHT_FM_RE = re.compile(r"^weight: (\d+)", re.MULTILINE)
+
+
+def published_series(posts_dir: Path) -> dict[tuple[str, int], str]:
+    """Map (series, weight) of already published posts to their URLs.
+
+    Args:
+        posts_dir: ``content/posts`` directory of the blog.
+
+    Returns:
+        ``{("DINOv2", 1): "/posts/dinov2-01/", ...}`` read from front matter.
+    """
+    found: dict[tuple[str, int], str] = {}
+    for index in sorted(posts_dir.glob("*/index.md")):
+        parts = index.read_text(encoding="utf-8").split("---\n", 2)
+        series = SERIES_FM_RE.search(parts[1]) if len(parts) == 3 else None
+        weight = WEIGHT_FM_RE.search(parts[1]) if len(parts) == 3 else None
+        if series and weight:
+            found[(series.group(1), int(weight.group(1)))] = f"/posts/{index.parent.name}/"
+    return found
+
+
+def render_bundles(
+    folder: Path,
+    notes: list[Note],
+    opts: Options,
+    now: str,
+    published: dict[tuple[str, int], str] | None = None,
+) -> list[Bundle]:
     """Render every note into a :class:`Bundle`.
 
     Args:
@@ -433,6 +477,7 @@ def render_bundles(folder: Path, notes: list[Note], opts: Options, now: str) -> 
         notes: Notes from :func:`load_notes`.
         opts: Run-wide options.
         now: ISO 8601 timestamp shared by all posts.
+        published: Already published series, for cross-series links.
 
     Returns:
         One bundle per note.
@@ -440,7 +485,9 @@ def render_bundles(folder: Path, notes: list[Note], opts: Options, now: str) -> 
     by_stem = {n.stem: n for n in notes}
     rendered: list[Rendered] = []
     for note in notes:
-        rewriter = LinkRewriter(folder, opts.slug, opts.meta.arxiv, by_stem, note)
+        rewriter = LinkRewriter(
+            folder, opts.slug, opts.meta.arxiv, by_stem, note, published=published or {}
+        )
         rendered.append(Rendered(note, rewriter.rewrite(note.body), list(rewriter.figures)))
     # 先处理完所有笔记，才能从整个系列用到的图里挑封面
     cover = pick_cover(folder, [f for r in rendered for f in r.figures], opts)
@@ -493,8 +540,8 @@ def publish(folder: Path, blog: Path, opts: Options, force: bool, dry_run: bool)
     notes = load_notes(folder)
     for name in missing_sections(notes):
         logger.warning("骨架：目录篇缺少「## %s」小节（只提醒，照常发布）", name)
-    bundles = render_bundles(folder, notes, opts, now)
     posts_dir = blog / "content" / "posts"
+    bundles = render_bundles(folder, notes, opts, now, published_series(posts_dir))
     existing = [b.name for b in bundles if (posts_dir / b.name).exists()]
     for b in bundles:
         mark = " [EXISTS]" if b.name in existing else ""

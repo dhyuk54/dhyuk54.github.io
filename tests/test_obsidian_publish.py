@@ -146,7 +146,7 @@ def test_foreign_wikilinks_plain_with_warning(
     body = body_of(read(tmp_path / "blog", "foo-01"))
     assert "其他笔记 与 nope" in body
     assert "[[Papers" not in body and "[[nope" not in body
-    assert sum("wikilink to note outside" in r.message for r in caplog.records) == 2
+    assert sum("wikilink to unpublished note outside" in r.message for r in caplog.records) == 2
 
 
 def test_embeds_and_figures(paper: Path, tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
@@ -295,3 +295,25 @@ def test_topics_omitted_when_not_given(paper: Path, tmp_path: Path) -> None:
     blog = tmp_path / "blog"
     assert run(paper, blog) == 0
     assert "topics:" not in read(blog, "foo-01").split("---\n")[1]
+
+
+def test_cross_series_links_resolve_to_published_posts(paper: Path, tmp_path: Path) -> None:
+    blog = tmp_path / "blog"
+    published = blog / "content" / "posts" / "bar-01"
+    published.mkdir(parents=True)
+    (published / "index.md").write_text(
+        '---\ntitle: "x"\nseries: ["Bar"]\nweight: 1\n---\n', encoding="utf-8"
+    )
+    note = paper / "01_a.md"
+    note.write_text(
+        note.read_text(encoding="utf-8")
+        + "\n见 [[Papers/Bar/01_bar概览|Bar 概览]] 与 [[Papers/Bar/01_bar概览#Hello World]]"
+        + " 与 [相对路径](../Bar/01_bar概览.md) 与 [[Papers/Baz/01_未发布]]。\n",
+        encoding="utf-8",
+    )
+    assert run(paper, blog) == 0
+    body = body_of(read(blog, "foo-01"))
+    assert "[Bar 概览](/posts/bar-01/)" in body
+    assert "](/posts/bar-01/#hello-world)" in body
+    assert "[相对路径](/posts/bar-01/)" in body
+    assert "Papers/Baz/01_未发布" in body and "[[" not in body.split("```")[0]
