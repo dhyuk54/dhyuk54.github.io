@@ -1,10 +1,12 @@
 ---
 title: 关于
+date: 2026-12-13T20:51:10+09:00
 url: /about/
 hideMeta: true
 ShowToc: false
 ShowBreadCrumbs: false
 ShowPostNavLinks: false
+hiddenInRss: true
 summary: 关于我和这个博客
 ---
 
@@ -38,6 +40,5 @@ summary: 关于我和这个博客
 
 - GitHub：[@dhyuk54](https://github.com/dhyuk54)
 - Kaggle：[dhyuk54](https://www.kaggle.com/dhyuk54)
-- 订阅：[RSS](/index.xml)
 
 笔记里有错误或者讲得不清楚的地方，欢迎在 GitHub 上提 issue。
