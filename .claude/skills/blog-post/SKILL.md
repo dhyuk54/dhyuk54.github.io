@@ -10,9 +10,16 @@ description: 在 dhyuk54.github.io 这个 Hugo 博客里写、转换、发布技
 格式规则分两份参考文件，动笔前读对应的那份：
 
 - `references/frontmatter.md`：front matter 每个字段怎么填、三种文章类型的完整示例。**写 front matter 前必读。**
-- `references/writing-style.md`：正文结构、方法讲解的固定套路、图/公式/callout/框图的写法、去 AI 味的具体做法。**写或改正文前必读。**
+- `references/writing-style.md`：去 AI 味的具体做法、可以参考的结构和讲法、图/公式/callout/框图的写法。**写或改正文前必读。**
 
-能机械检查的规则已经写进 `scripts/check_post.py`，不用逐条记；但检查不了的（写法、结构、引用是否准确）只在参考文件里。
+能机械检查的规则已经写进 `scripts/check_post.py`，不用逐条记；但检查不了的（写法、引用是否准确）只在参考文件里。
+
+## 哪些必须遵守，哪些只是参考
+
+作者每次写的内容不一样，题材、长短、结构都会变。所以分两类：
+
+- **必须遵守**（不遵守网站会显示不对，或者质量出问题）：front matter 的格式和取值、page bundle 和图片路径、ASCII 框图对齐、不残留 Obsidian 语法、去 AI 味、事实和数字有出处、推断和论文原意分开、不擅自改写用户的笔记、推送前先问。
+- **只是参考**：分成哪几节、要不要 TL;DR、讲方法时用不用「直觉 → 类比 → 数字例子 → 公式」、写多长。按内容来，合适就用，不要为了凑格式改用户的内容或把文章拉长。
 
 ## 流程
 
@@ -20,7 +27,7 @@ description: 在 dhyuk54.github.io 这个 Hugo 博客里写、转换、发布技
  来源是什么？
    ├─ Obsidian 论文文件夹（00_目录.md + 01_xxx.md …）→ A. 用脚本批量转成系列
    ├─ 一篇现成的 Markdown（Obsidian 单篇 / 用户给的文件）→ B. 手动建 bundle
-   └─ 从零开始写 → C. 按骨架写
+   └─ 从零开始写 → C. 按内容组织
             │
             ▼
    对齐 ASCII 框图 → check_post.py 0 错误 → 本地构建并验证 → 给用户看摘要 → 用户同意后推送 → 确认线上
@@ -44,7 +51,7 @@ uv run python scripts/obsidian_publish.py <vault>/Papers/<论文名> \
   --summary "<目录篇摘要>" [--publish] [--dry-run]
 ```
 
-先 `--dry-run` 看计划。脚本会提醒缺「TL;DR」「我的看法」小节，只是提醒。
+先 `--dry-run` 看计划。脚本会提醒缺「TL;DR」「我的看法」小节，只是提醒，不用为此改用户的笔记。
 
 **已经发布过的系列不要用 `--force` 重跑**：它会把所有篇的 `date` 刷成现在，整个系列在首页和归档里跳到最前面。要更新内容时，先在临时目录生成一份（`--blog <临时目录>`），和线上逐篇 diff，只把真正变了的文件改过去。
 
@@ -58,7 +65,7 @@ uv run python scripts/obsidian_publish.py <vault>/Papers/<论文名> \
 
 ### C. 从零开始写
 
-论文笔记用 `archetypes/paper/index.md` 的骨架（`hugo new content posts/<slug> --kind paper`，生成的是 `draft: true` 的 bundle，标题要改成中文）。其他类型不要用 `hugo new`（默认模板缺 categories、标题是英文），直接建 `content/posts/<slug>/index.md`，front matter 照 `references/frontmatter.md` 里的示例写，正文照 `references/writing-style.md` 的结构写。写完对照那份文件的「发布前自查」过一遍。
+直接建 `content/posts/<slug>/index.md`，front matter 照 `references/frontmatter.md` 里的示例写（不要用 `hugo new` 的默认模板：缺 categories、标题是英文）。正文按内容组织，`references/writing-style.md` 里有可以参考的结构；精读一篇论文时，`archetypes/paper/index.md` 的骨架（`hugo new content posts/<slug> --kind paper`）可以当起点，用不上的小节删掉。写完对照那份文件的「发布前自查」过一遍。
 
 ### 1. 对齐 ASCII 框图
 
