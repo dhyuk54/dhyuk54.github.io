@@ -678,8 +678,9 @@ summary:focus-visible {
     border-radius: var(--r-control);
 }
 
-/* 图片下方紧跟的斜体说明 */
-.post-content p:has(> img) + p > em:only-child {
+/* 图片下方的斜体说明：空一行写（单独一段）或紧跟着写（同一段）都按图注显示 */
+.post-content p:has(> img) + p > em:only-child,
+.post-content p:has(> img) > em:last-child {
     display: block;
     margin-top: -8px;
     color: var(--graphite);
