@@ -28,21 +28,34 @@
     </div>
     {{- end }}
   </header>
-  {{- $isHidden := (.Param "cover.hiddenInSingle") | default (.Param "cover.hidden") | default false }}
-  {{- partial "cover.html" (dict "cxt" . "IsSingle" true "isHidden" $isHidden) }}
-  {{- /* 【本站改动】复制自 PaperMod single.html，只加了下面这一行：论文信息卡 + 系列目录 */}}
-  {{- partial "paper-meta.html" . }}
-  {{- if (.Param "ShowToc") }}
-  {{- partial "toc.html" . }}
-  {{- end }}
+  {{- /* 【本站改动】复制自 PaperMod single.html：
+         1) 正文前加论文信息卡 + 系列目录（paper-meta.html）
+         2) 宽屏时正文右侧放一栏固定目录（.post-aside），窄屏仍用 PaperMod 的折叠目录 */}}
+  {{- $toc := and (.Param "ShowToc") (gt (len (findRE `<li>` .TableOfContents)) 1) }}
+  <div class="post-layout{{ if $toc }} has-aside{{ end }}">
+    <div class="post-main">
+      {{- $isHidden := (.Param "cover.hiddenInSingle") | default (.Param "cover.hidden") | default false }}
+      {{- partial "cover.html" (dict "cxt" . "IsSingle" true "isHidden" $isHidden) }}
+      {{- partial "paper-meta.html" . }}
+      {{- if $toc }}{{ partial "toc.html" . }}{{ end }}
 
-  {{- if .Content }}
-  <div class="post-content md-content">
-    {{- if not (.Param "disableAnchoredHeadings") }}
-    {{- partial "anchored_headings.html" .Content -}}
-    {{- else }}{{ .Content }}{{ end }}
+      {{- if .Content }}
+      <div class="post-content md-content">
+        {{- if not (.Param "disableAnchoredHeadings") }}
+        {{- partial "anchored_headings.html" .Content -}}
+        {{- else }}{{ .Content }}{{ end }}
+      </div>
+      {{- end }}
+    </div>
+    {{- if $toc }}
+    <aside class="post-aside">
+      <nav class="side-toc" aria-label="本页目录">
+        <p class="side-toc-title">本页目录</p>
+        {{ .TableOfContents }}
+      </nav>
+    </aside>
+    {{- end }}
   </div>
-  {{- end }}
 
   {{- partial "extend_post_content.html" . }}
 
@@ -65,5 +78,24 @@
   {{- partial "comments.html" . }}
   {{- end }}
 </article>
+{{- if (.Param "ShowToc") }}
+<script>
+  /* 侧栏目录：高亮当前读到的小节 */
+  (() => {
+    const links = new Map([...document.querySelectorAll(".side-toc a[href^='#']")]
+      .map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
+    if (!links.size) return;
+    let current;
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) {
+        current?.classList.remove("active");
+        current = links.get(e.target.id);
+        current?.classList.add("active");
+      }
+    }, { rootMargin: "0px 0px -75% 0px" });
+    links.forEach((_, id) => { const h = document.getElementById(id); h && io.observe(h); });
+  })();
+</script>
+{{- end }}
 
 {{- end }}{{/* end main */}}

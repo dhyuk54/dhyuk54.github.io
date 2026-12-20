@@ -1,0 +1,15 @@
+{{- /* 文章列表的一行：标题 + 一行摘要；右侧是研究领域和日期（系列入口显示篇数） */ -}}
+{{- $topic := or (index (.GetTerms "topics") 0) (index (.GetTerms "categories") 0) }}
+{{- $series := "" }}
+{{- with index (.GetTerms "series") 0 }}{{ if and (gt (len .Pages) 1) (ne $.Params.hiddenInHomeList true) }}{{ $series = . }}{{ end }}{{ end }}
+<li class="post-row">
+  <div class="post-row-main">
+    <h3 class="post-row-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+    <p class="post-row-summary">{{ .Summary | plainify | htmlUnescape }}</p>
+  </div>
+  <p class="post-row-meta">
+    {{- with $series }}<span class="post-row-badge">{{ len .Pages }} 篇系列</span>{{ end }}
+    {{- with $topic }}<span>{{ .LinkTitle }}</span>{{ end }}
+    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+  </p>
+</li>

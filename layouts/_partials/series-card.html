@@ -1,0 +1,25 @@
+{{- /* 首页「论文系列」书架的一张卡：论文图做封面 → 系列名 → 摘要 → 篇数与出处 */ -}}
+{{- $series := index (.GetTerms "series") 0 }}
+{{- /* 显示名优先用论文名（"Depth Anything V2"），没有论文时用系列名 */ -}}
+{{- $name := .Params.paper.title | default $series.LinkTitle }}
+<article class="series-card">
+  <a class="series-cover" href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true">
+    {{- with .Params.cover.image }}
+      {{- $src := . }}
+      {{- with $.Resources.GetMatch . }}{{ $src = .RelPermalink }}{{ else }}{{ if not (strings.HasPrefix . "http") }}{{ $src = relURL . }}{{ end }}{{ end }}
+      <img src="{{ $src }}" alt="" loading="lazy">
+    {{- else }}
+      {{- /* 没有封面图：系列名本身做封面 */ -}}
+      <span class="series-cover-name">{{ $name }}</span>
+    {{- end }}
+  </a>
+  <div class="series-body">
+    <h3 class="series-name"><a href="{{ .RelPermalink }}">{{ $name }}</a></h3>
+    <p class="series-summary">{{ .Summary | plainify | htmlUnescape }}</p>
+    <p class="series-meta">
+      <span>{{ len $series.Pages }} 篇笔记</span>
+      {{- with .Params.paper.venue }}<span>{{ . }}</span>{{ end }}
+      {{- with index (.GetTerms "topics") 0 }}<span>{{ .LinkTitle }}</span>{{ end }}
+    </p>
+  </div>
+</article>

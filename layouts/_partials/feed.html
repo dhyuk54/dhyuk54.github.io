@@ -1,35 +1,51 @@
-{{- /* 首页与标签页共用：大标题 → 标签栏 → 卡片网格 → 分页
-       参数 dict: page, pages, title, filter(可选："all" 或类型名，显示类型筛选栏), total(可选：真实篇数), lead(可选：标题下方的 HTML)
-       顶栏管全站导航；这里的标签栏只做「当前列表按类型筛选」，不重复顶栏的链接 */ -}}
+{{- /* 首页与分类 / 标签 / 系列页共用：标题区 → 类型筛选 → （首页）论文系列书架 → 文章列表 → 分页
+       参数 dict: page, pages, title, filter(可选："all" 或类型名，显示类型筛选栏), total(可选：真实篇数),
+                  lead(可选：标题下方的 HTML), shelf(可选：系列入口页，显示成大封面), listTitle(可选：列表小标题), home(可选) */ -}}
 {{- $ctx := . }}
 {{- $page := .page }}
 {{- $paginator := $page.Paginate .pages }}
-<section class="feed">
-  <h1 class="feed-title">{{ .title }}</h1>
-  {{- with .lead }}<div class="feed-lead">{{ . }}</div>{{ end }}
+<section class="feed{{ if .home }} feed-home{{ end }}">
+  <header class="feed-head">
+    <h1 class="feed-title">{{ .title }}</h1>
+    {{- with .lead }}<div class="feed-lead">{{ . }}</div>{{ end }}
+  </header>
   <div class="feed-tabs">
     {{- with $ctx.filter }}
-    <nav class="tabs">
-      <a href="{{ "" | relLangURL }}" {{ if eq . "all" }}class="active"{{ end }}>全部</a>
+    <nav class="tabs" aria-label="按类型筛选">
+      <a href="{{ "" | relLangURL }}" {{ if eq . "all" }}class="active" aria-current="page"{{ end }}>全部</a>
       {{- /* 固定顺序，只显示已经有文章的类型 */ -}}
       {{- range $name := slice "论文笔记" "概念笔记" "代码解读" "随笔" }}
         {{- with site.GetPage (printf "/categories/%s" $name) }}
-          {{- if .Pages }}<a href="{{ .RelPermalink }}" {{ if eq $ctx.filter $name }}class="active"{{ end }}>{{ $name }}</a>{{ end }}
+          {{- if .Pages }}<a href="{{ .RelPermalink }}" {{ if eq $ctx.filter $name }}class="active" aria-current="page"{{ end }}>{{ $name }}</a>{{ end }}
         {{- end }}
       {{- end }}
     </nav>
     {{- end }}
-    <span class="feed-count">{{ .total | default (len .pages) }} 篇文章</span>
+    <span class="feed-count">{{ .total | default (len .pages) }} 篇</span>
   </div>
-  <div class="card-grid">
-    {{- range $paginator.Pages }}{{ partial "card.html" . }}{{ end }}
-  </div>
-  {{- if not $paginator.Pages }}<p class="feed-empty">这个分类下还没有文章。</p>{{ end }}
+  {{- with .shelf }}
+  <section class="shelf" aria-labelledby="shelf-title">
+    <h2 class="section-title" id="shelf-title">论文系列</h2>
+    <div class="shelf-grid">
+      {{- range . }}{{ partial "series-card.html" . }}{{ end }}
+    </div>
+  </section>
+  {{- end }}
+  {{- if $paginator.Pages }}
+  <section class="post-list-wrap">
+    {{- with .listTitle }}<h2 class="section-title">{{ . }}</h2>{{ end }}
+    <ol class="post-list">
+      {{- range $paginator.Pages }}{{ partial "post-row.html" . }}{{ end }}
+    </ol>
+  </section>
+  {{- else if not .shelf }}
+  <p class="feed-empty">这里还没有文章。</p>
+  {{- end }}
   {{- if gt $paginator.TotalPages 1 }}
-  <nav class="feed-pager">
-    {{- with $paginator.Prev }}<a href="{{ .URL }}">← 上一页</a>{{ end }}
-    <span>{{ $paginator.PageNumber }} / {{ $paginator.TotalPages }}</span>
-    {{- with $paginator.Next }}<a href="{{ .URL }}">下一页 →</a>{{ end }}
+  <nav class="feed-pager" aria-label="分页">
+    {{- with $paginator.Prev }}<a href="{{ .URL }}">上一页</a>{{ end }}
+    <span>第 {{ $paginator.PageNumber }} / {{ $paginator.TotalPages }} 页</span>
+    {{- with $paginator.Next }}<a href="{{ .URL }}">下一页</a>{{ end }}
   </nav>
   {{- end }}
 </section>

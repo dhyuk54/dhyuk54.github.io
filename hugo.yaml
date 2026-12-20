@@ -23,7 +23,7 @@ params:
   description: 技术笔记与随想
   author: dhyuk54
   DateFormat: "2006-01-02"
-  defaultTheme: dark
+  defaultTheme: light
   disableThemeToggle: true
   heroTitle: 技术笔记与随想 # 首页衬线大标题
   # 首页大标题下方的简介（支持 Markdown）；完整介绍在 content/about.md
@@ -34,7 +34,7 @@ params:
   ShowReadingTime: true
   ShowWordCount: true
   ShowPostNavLinks: true
-  ShowBreadCrumbs: true
+  ShowBreadCrumbs: false # 文章页顶部改用研究领域那一行做导航
   ShowCodeCopyButtons: true
   ShowToc: true
   TocOpen: false

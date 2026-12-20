@@ -1,17 +1,23 @@
 {{- define "main" }}
 {{- $all := where site.RegularPages "Type" "in" site.Params.mainSections }}
-{{- /* 系列分篇不单独占卡片，但计入文章总数 */ -}}
+{{- /* 系列分篇不单独出现，但计入文章总数 */ -}}
 {{- $pages := where $all "Params.hiddenInHomeList" "!=" true }}
-{{- /* 大标题下方的自我介绍：文字在 hugo.yaml 的 params.homeIntro，完整版在「关于」页 */ -}}
+{{- /* 系列入口（目录篇）放进「论文系列」书架，其余单篇进列表 */ -}}
+{{- $shelf := slice }}{{ $single := slice }}
+{{- range $pages }}
+  {{- $s := index (.GetTerms "series") 0 }}
+  {{- if and $s (gt (len $s.Pages) 1) }}{{ $shelf = $shelf | append . }}{{ else }}{{ $single = $single | append . }}{{ end }}
+{{- end }}
+{{- /* 大标题下方的自我介绍：标语 params.homeMotto，简介 params.homeIntro，完整版在「关于」页 */ -}}
 {{- $lead := "" }}
 {{- with site.Params.homeIntro }}
   {{- $links := slice }}
   {{- /* 外部主页链接来自 params.socialIcons（地址只写在那里），这里只列有显示名的几个 */ -}}
   {{- $names := dict "github" "GitHub" "kaggle" "Kaggle" }}
-  {{- range $icon := site.Params.socialIcons }}{{ with index $names $icon.name }}{{ $links = $links | append (printf `<a class="home-intro-more" href="%s" target="_blank" rel="noopener">%s ↗</a>` $icon.url .) }}{{ end }}{{ end }}
-  {{- with site.GetPage "/about" }}{{ $links = $links | append (printf `<a class="home-intro-more" href="%s">关于我 →</a>` .RelPermalink) }}{{ end }}
+  {{- range $icon := site.Params.socialIcons }}{{ with index $names $icon.name }}{{ $links = $links | append (printf `<a href="%s" target="_blank" rel="noopener">%s ↗</a>` $icon.url .) }}{{ end }}{{ end }}
+  {{- with site.GetPage "/about" }}{{ $links = $links | append (printf `<a href="%s">关于我</a>` .RelPermalink) }}{{ end }}
   {{- $motto := "" }}{{ with site.Params.homeMotto }}{{ $motto = printf `<p class="home-motto">%s</p>` (. | markdownify) }}{{ end }}
-  {{- $lead = printf `%s<p class="home-intro">%s %s</p>` $motto (. | markdownify) (delimit $links ` <span class="home-intro-sep">·</span> `) | safeHTML }}
+  {{- $lead = printf `%s<p class="home-intro">%s</p><p class="home-links">%s</p>` $motto (. | markdownify) (delimit $links "") | safeHTML }}
 {{- end }}
-{{- partial "feed.html" (dict "page" . "pages" $pages "title" (site.Params.heroTitle | default site.Title) "filter" "all" "total" (len $all) "lead" $lead) }}
+{{- partial "feed.html" (dict "page" . "pages" $single "shelf" $shelf "listTitle" "单篇笔记" "title" (site.Params.heroTitle | default site.Title) "filter" "all" "total" (len $all) "lead" $lead "home" true) }}
 {{- end }}
