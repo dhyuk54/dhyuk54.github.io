@@ -4,6 +4,24 @@
    文章页：720px 正文 + 右侧固定目录
    ============================================================ */
 
+/* ASCII 框图按「中文 2 列、其他 1 列」画（scripts/fix_ascii_boxes.py 统一过）。
+   Plex Mono 每列 0.6em，中文字形 1em：放大到 120% 正好两列；①② 这类带圈数字缩到一列。 */
+@font-face {
+    font-family: "CJK Mono Fill";
+    src: local("PingFang SC"), local("PingFangSC-Regular"), local("Hiragino Sans GB"),
+         local("Microsoft YaHei"), local("Noto Sans CJK SC"), local("Noto Sans SC");
+    size-adjust: 120%;
+    unicode-range: U+2E80-2FFF, U+3000-303F, U+3400-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FF60, U+FFE0-FFE6;
+}
+
+@font-face {
+    font-family: "Circled Mono Fit";
+    src: local("PingFang SC"), local("PingFangSC-Regular"), local("Hiragino Sans GB"),
+         local("Microsoft YaHei"), local("Noto Sans CJK SC"), local("Noto Sans SC");
+    size-adjust: 60%;
+    unicode-range: U+2460-24FF;
+}
+
 :root,
 :root[data-theme="dark"],
 :root[data-theme="light"] {
@@ -16,7 +34,7 @@
     --marker: #fff0b3;   /* ==高亮== */
 
     --font-sans: "IBM Plex Sans", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
-    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-mono: "IBM Plex Mono", "CJK Mono Fill", "Circled Mono Fit", Menlo, ui-monospace, monospace;
     --wide: 1120px;
     --measure: 720px;
     --r-panel: 12px;
@@ -687,6 +705,7 @@ summary:focus-visible {
 .post-content pre code,
 .md-content pre code {
     font-family: var(--font-mono);
+    text-spacing-trim: space-all; /* 全角标点不压缩，保持两列 */
     padding: 14px 16px;
     color: var(--ink);
     font-size: 13.5px;

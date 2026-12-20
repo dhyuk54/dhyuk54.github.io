@@ -448,12 +448,12 @@ X (1, 4, 512)
     │  ④ × N Decoder Blocks
     │   ┌──────────────────────────────────┐
     │   │  Masked Self-Attention           │
-    │   │    X → Q, K, V (线性映射)         │
-    │   │    Causal Mask (防止看到未来)      │
+    │   │    X → Q, K, V (线性映射)        │
+    │   │    Causal Mask (防止看到未来)    │
     │   │    score → softmax → 加权V       │
     │   │    Concat → 输出投影 W_O         │
     │   │  Add & LayerNorm                 │
-    │   │  FFN (升维 → 激活 → 降维)         │
+    │   │  FFN (升维 → 激活 → 降维)        │
     │   │  Add & LayerNorm                 │
     │   └──────────────────────────────────┘
     ▼

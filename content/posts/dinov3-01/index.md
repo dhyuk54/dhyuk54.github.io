@@ -30,36 +30,36 @@ paper:
 代码：[augmentations.py L166-227](https://github.com/facebookresearch/dinov3/blob/6876159a11b4df116f30f667f8c9888617df0751/dinov3/data/augmentations.py#L166-L227) · [collate.py L11-78](https://github.com/facebookresearch/dinov3/blob/6876159a11b4df116f30f667f8c9888617df0751/dinov3/data/collate.py#L11-L78)
 
 ```
-                         ┌──────────────┐
-                         │  原始图像     │
-                         └──────┬───────┘
-          ┌─────────────────────┼──────────────────────────┐
-          ▼                     ▼                          ▼
- ┌─────────────────┐   ┌─────────────────┐       ┌───────────────────┐
- │ 几何裁剪 #1      │   │ 几何裁剪 #2      │       │ 8 × 局部几何裁剪   │
- │ scale 0.32~1.0  │   │ scale 0.32~1.0  │       │ scale 0.05~0.32   │
- │ (im1_base)      │   │ (im2_base)      │       │                   │
- └──┬──────────┬───┘   └──┬──────────┬───┘       └─────────┬─────────┘
-    │          │          │          │                     │
-    ▼          ▼          ▼          ▼                     ▼
- ┌────────┐ ┌──────────┐ ┌────────┐ ┌──────────┐   ┌──────────────────┐
- │颜色抖动 │ │resize 512│ │颜色抖动 │ │resize 512│   │颜色抖动+模糊等     │
- │模糊/曝光│ │不加扰动   │ │模糊/曝光│ │不加扰动   │   │→ 112×112          │
- │→256×256│ │(仅Gram)  │ │→256×256│ │(仅Gram)  │   └────────┬─────────┘
- └───┬────┘ └────┬─────┘ └───┬────┘ └────┬─────┘            │
-     └─────┬─────┼───────────┘           │                  │
-           ▼     └──────────┬────────────┘                  ▼
- collated_global_crops      ▼                     collated_local_crops
- [2·B,3,256,256]   collated_gram_teacher_crops    [8·B,3,112,112]
-           │       [2·B,3,512,512]
-           ▼
- ┌──────────────────────────────────────────────┐
- │ collate: 在 2·B 张 global crop 中随机挑一半     │
- │ (mask_sample_probability=0.5)，每张按            │
- │ 0.1~0.5 的比例做 block mask                      │
- │ → collated_masks [2B,256] / mask_indices_list   │
- │   / masks_weight (=1/该图被 mask 的 patch 数)     │
- └──────────────────────────────────────────────┘
+                          ┌───────────────┐
+                          │  原始图像     │
+                          └──────┬────────┘
+           ┌─────────────────────┼────────────────────────────┐
+           ▼                     ▼                            ▼
+ ┌──────────────────┐   ┌──────────────────┐        ┌───────────────────┐
+ │ 几何裁剪  #1     │   │ 几何裁剪  #2     │        │ 8 × 局部几何裁剪  │
+ │ scale 0.32~1.0   │   │ scale 0.32~1.0   │        │ scale 0.05~0.32   │
+ │ (im1_base)       │   │ (im2_base)       │        │                   │
+ └──┬───────────┬───┘   └──┬───────────┬───┘        └─────────┬─────────┘
+    │           │          │           │                      │
+    ▼           ▼          ▼           ▼                      ▼
+ ┌─────────┐ ┌──────────┐ ┌─────────┐ ┌──────────┐    ┌──────────────────┐
+ │颜色抖动 │ │resize 512│ │颜色抖动 │ │resize 512│    │颜色抖动+模糊等   │
+ │模糊/曝光│ │不加扰动  │ │模糊/曝光│ │不加扰动  │    │→ 112×112         │
+ │→256×256 │ │(仅Gram)  │ │→256×256 │ │(仅Gram)  │    └────────┬─────────┘
+ └───┬─────┘ └────┬─────┘ └───┬─────┘ └────┬─────┘             │
+     └──────┬─────┼───────────┘            │                   │
+            ▼     └──────────┬─────────────┘                   ▼
+ collated_global_crops       ▼                       collated_local_crops
+ [2·B,3,256,256]    collated_gram_teacher_crops      [8·B,3,112,112]
+            │       [2·B,3,512,512]
+            ▼
+ ┌─────────────────────────────────────────────────┐
+ │ collate:  在 2·B 张 global crop  中随机挑一半   │
+ │ (mask_sample_probability=0.5)，每张按           │
+ │ 0.1~0.5  的比例做 block mask                    │
+ │ → collated_masks  [2B,256] / mask_indices_list  │
+ │   / masks_weight  (=1/该图被 mask  的 patch 数) │
+ └─────────────────────────────────────────────────┘
 ```
 
 - Gram crop 只在 `gram_teacher_crops_size` 不为空时才生成。它和 global crop 共用**同一个几何裁剪**（`im1_base`/`im2_base`），只是分辨率是 512，且 `gram_teacher_no_distortions=true` 时不做颜色扰动（[augmentations.py L193-201](https://github.com/facebookresearch/dinov3/blob/6876159a11b4df116f30f667f8c9888617df0751/dinov3/data/augmentations.py#L193-L201)）。
@@ -76,13 +76,13 @@ paper:
    │            │                       │                            │
    │            └───────────┬───────────┘                            │
    ▼                        ▼                                        ▼
-┌───────────────────┐ ┌──────────────────────────────┐ ┌───────────────────────────┐
-│ EMA Teacher        │ │ Student（唯一参与 backward）   │ │ Gram Teacher (冻结)        │
-│ @torch.no_grad     │ │ backbone([global, local],    │ │ no_grad, 仅 backbone       │
-│ 输入不加 mask       │ │   masks=[masks, None])       │ │ 输出 1024 个 patch (32×32) │
-│ L431-474           │ │ global 的被 mask 位置          │ │ → bicubic 下采样到 16×16    │
-│                    │ │ 换成 mask_token  L530-582     │ │ L476-528                  │
-└──┬──────┬──────┬───┘ └──┬────────┬─────────┬────────┘ └────────────┬──────────────┘
+┌───────────────────┐ ┌──────────────────────────────┐ ┌──────────────────────────────┐
+│ EMA Teacher       │ │ Student（唯一参与 backward） │ │ Gram Teacher (冻结)          │
+│ @torch.no_grad    │ │ backbone([global, local],    │ │ no_grad, 仅 backbone         │
+│ 输入不加 mask     │ │   masks=[masks, None])       │ │ 输出 1024 个 patch (32×32)   │
+│ L431-474          │ │ global 的被 mask 位置        │ │ → bicubic 下采样到 16×16     │
+│                   │ │ 换成 mask_token  L530-582    │ │ L476-528                     │
+└──┬──────┬──────┬──┘ └──┬────────┬─────────┬────────┘ └────────────┬─────────────────┘
    │      │      │        │        │         │                       │
    │      │      │   g/l CLS   被mask的    global patch               │
    │      │      │   (pre-head) global      pre-head [2B,256,D]       │
@@ -101,20 +101,20 @@ paper:
  (teacher_temp) │        │        │            │                     │
    │      │     │        │        │            │                     │
    ▼      ▼     ▼        ▼        ▼            ▼                     ▼
-┌────────────────────────────────────────────────────────────────────────────┐
-│ compute_losses  L584-684                                                   │
-│                                                                            │
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ compute_losses  L584-684                                                     │
+│                                                                              │
 │ ① DINO-local : CE( student 8 个 local CLS , teacher 2 个 global CLS )  16 对 │
-│ ② DINO-global: CE( student 2 个 global CLS, teacher 2 个 global CLS )      │
+│ ② DINO-global: CE( student 2 个 global CLS, teacher 2 个 global CLS )        │
 │                 ignore_diagonal → 只保留交叉的 2 对                          │
 │ ③ KoLeo      : student global CLS(pre-head) 在 batch 内的最近邻熵            │
 │ ④ iBOT       : CE( student 被mask patch , teacher 同位置 patch )             │
 │                 每张图按 1/n_masked 加权                                     │
-│ ⑤ Gram       : MSE( Gram(student patch) , Gram(gram-teacher patch) )       │
-│                                                                            │
-│ total = w_dino·(2/18)·②  + w_dino·(16/18)·local_w(it)·①                    │
-│       + 0.1·2·③  + w_ibot·④  + gram_w(it)·⑤                                │
-└──────────────────────────────────┬─────────────────────────────────────────┘
+│ ⑤ Gram       : MSE( Gram(student patch) , Gram(gram-teacher patch) )         │
+│                                                                              │
+│ total = w_dino·(2/18)·②  + w_dino·(16/18)·local_w(it)·①                      │
+│       + 0.1·2·③  + w_ibot·④  + gram_w(it)·⑤                                  │
+└──────────────────────────────────┬───────────────────────────────────────────┘
                                    ▼
                         loss.backward()（只有 student 有梯度）
 ```
@@ -145,53 +145,53 @@ $\hat X$ 是 L2 归一化后的 patch 特征 $[P, D]$，所以 Gram 矩阵就是
 代码：[train.py L454-577](https://github.com/facebookresearch/dinov3/blob/6876159a11b4df116f30f667f8c9888617df0751/dinov3/train/train.py#L454-L577)
 
 ```
-            ┌────────────────────────────┐
-            │ 取 batch, it = iteration    │
-            └─────────────┬──────────────┘
+            ┌──────────────────────────────┐
+            │ 取 batch, it = iteration     │
+            └─────────────┬────────────────┘
                           ▼
-            ┌────────────────────────────┐   是   ┌──────────────────────────┐
-            │ it == gram_it_load_ema_     │──────▶│ gram_load_ema_teacher()  │
-            │ teacher ?  (L471)           │       │ EMA teacher → Gram teacher│
-            └─────────────┬──────────────┘       └────────────┬─────────────┘
-                       否 │◀──────────────────────────────────┘
+            ┌──────────────────────────────┐   是   ┌───────────────────────────┐
+            │ it == gram_it_load_ema_      │───────▶│ gram_load_ema_teacher()   │
+            │ teacher ?  (L471)            │        │ EMA teacher → Gram teacher│
+            └─────────────┬────────────────┘        └────────────┬──────────────┘
+                       否 │◀────────────────────────────────────┘
                           ▼
-            ┌────────────────────────────┐
-            │ 查表: lr / wd / mom /       │
-            │ teacher_temp / last_layer_lr│
-            │ apply_optim_scheduler       │
-            └─────────────┬──────────────┘
+            ┌──────────────────────────────┐
+            │ 查表: lr / wd / mom /        │
+            │ teacher_temp / last_layer_lr │
+            │ apply_optim_scheduler        │
+            └─────────────┬────────────────┘
                           ▼
-            ┌────────────────────────────┐
-            │ zero_grad → forward_backward│  (上一节整张图)
-            └─────────────┬──────────────┘
+            ┌──────────────────────────────┐
+            │ zero_grad → forward_backward │    (上一节整张图)
+            └─────────────┬────────────────┘
                           ▼
-            ┌────────────────────────────┐
-            │ 按子模块 clip_grad_norm (30) │  backbone / dino_head / ibot_head 分别裁剪
-            └─────────────┬──────────────┘
+            ┌──────────────────────────────┐
+            │ 按子模块 clip_grad_norm (30) │    backbone / dino_head / ibot_head  分别裁剪
+            └─────────────┬────────────────┘
                           ▼
-            ┌────────────────────────────┐
+            ┌──────────────────────────────┐
             │ all_gather loss, 查 NaN      │──连续 >2 次 NaN──▶ RuntimeError
-            └─────────────┬──────────────┘
+            └─────────────┬────────────────┘
                           ▼
-            ┌────────────────────────────┐
-            │ optimizer.step()  ← Student │  AdamW，逐层 lr 衰减 0.98
-            └─────────────┬──────────────┘
+            ┌──────────────────────────────┐
+            │ optimizer.step()  ← Student  │    AdamW，逐层 lr 衰减 0.98
+            └─────────────┬────────────────┘
                           ▼
-            ┌────────────────────────────┐
-            │ update_ema(mom)  ← Teacher  │  θ_t ← mom·θ_t + (1-mom)·θ_s
-            │ (backbone+dino_head+ibot)   │  用 _foreach 批量算子
-            └─────────────┬──────────────┘
+            ┌──────────────────────────────┐
+            │ update_ema(mom)  ← Teacher   │  θ_t ← mom·θ_t + (1-mom)·θ_s
+            │ (backbone+dino_head+ibot)    │  用 _foreach 批量算子
+            └─────────────┬────────────────┘
                           ▼
-            ┌────────────────────────────┐   是   ┌──────────────────────────┐
-            │ rep_update 且 (it+1)≥first  │──────▶│ update_gram(m=0)         │
-            │ 且 (it+1)%freq==0           │       │ Gram ← EMA teacher 硬拷贝  │
-            │ 且 次数 < max_updates ?      │       │ num_gram_updates += 1    │
-            └─────────────┬──────────────┘       └────────────┬─────────────┘
-                       否 │◀──────────────────────────────────┘
+            ┌──────────────────────────────┐   是   ┌───────────────────────────┐
+            │ rep_update 且 (it+1)≥first   │───────▶│ update_gram(m=0)          │
+            │ 且 (it+1)%freq==0            │        │ Gram ← EMA teacher 硬拷贝 │
+            │ 且 次数 < max_updates ?      │        │ num_gram_updates += 1     │
+            └─────────────┬────────────────┘        └────────────┬──────────────┘
+                       否 │◀────────────────────────────────────┘
                           ▼
-            ┌────────────────────────────┐
+            ┌──────────────────────────────┐
             │ 记录指标 / eval / checkpoint │
-            └────────────────────────────┘
+            └──────────────────────────────┘
 ```
 
 - **Student**：唯一被梯度更新的网络，由 `optimizer.step()` 更新。参数组只从 `self.student` 收集（[L781-786](https://github.com/facebookresearch/dinov3/blob/6876159a11b4df116f30f667f8c9888617df0751/dinov3/train/ssl_meta_arch.py#L781-L786)）。
