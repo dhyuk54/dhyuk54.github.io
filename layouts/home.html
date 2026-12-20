@@ -10,7 +10,8 @@
   {{- $names := dict "github" "GitHub" "kaggle" "Kaggle" }}
   {{- range $icon := site.Params.socialIcons }}{{ with index $names $icon.name }}{{ $links = $links | append (printf `<a class="home-intro-more" href="%s" target="_blank" rel="noopener">%s ↗</a>` $icon.url .) }}{{ end }}{{ end }}
   {{- with site.GetPage "/about" }}{{ $links = $links | append (printf `<a class="home-intro-more" href="%s">关于我 →</a>` .RelPermalink) }}{{ end }}
-  {{- $lead = printf `<p class="home-intro">%s %s</p>` (. | markdownify) (delimit $links ` <span class="home-intro-sep">·</span> `) | safeHTML }}
+  {{- $motto := "" }}{{ with site.Params.homeMotto }}{{ $motto = printf `<p class="home-motto">%s</p>` (. | markdownify) }}{{ end }}
+  {{- $lead = printf `%s<p class="home-intro">%s %s</p>` $motto (. | markdownify) (delimit $links ` <span class="home-intro-sep">·</span> `) | safeHTML }}
 {{- end }}
 {{- partial "feed.html" (dict "page" . "pages" $pages "title" (site.Params.heroTitle | default site.Title) "filter" "all" "total" (len $all) "lead" $lead) }}
 {{- end }}

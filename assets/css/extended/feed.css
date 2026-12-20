@@ -634,6 +634,16 @@ a.paper-chip:hover {
 }
 
 /* ---------- 首页简介（大标题下方） ---------- */
+.home-motto {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--fg);
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-style: italic;
+    line-height: 1.4;
+}
+
 .home-intro {
     max-width: 640px;
     margin: 0;
