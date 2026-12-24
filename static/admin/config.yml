@@ -66,7 +66,7 @@ collections:
         multiple: true
         required: false
         # 与 data/topics.yaml 的分类树保持一致
-        options: [NLP, 机器学习, 神经网络, 视觉任务, LLM, 多模态]
+        options: [NLP, 机器学习, 神经网络, 视觉任务, LLM, 多模态, Kaggle]
         hint: 选最细的一级即可（例如只选「视觉任务」），父级「神经网络」页面会自动收录
       - name: tags
         label: 标签
@@ -202,7 +202,7 @@ collections:
         multiple: true
         required: false
         # 与 data/topics.yaml 的分类树保持一致
-        options: [NLP, 机器学习, 神经网络, 视觉任务, LLM, 多模态]
+        options: [NLP, 机器学习, 神经网络, 视觉任务, LLM, 多模态, Kaggle]
         hint: 选最细的一级即可（例如只选「视觉任务」），父级「神经网络」页面会自动收录
       - name: tags
         label: 标签
